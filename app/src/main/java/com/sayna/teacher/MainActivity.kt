@@ -179,16 +179,14 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
             when(page) {
                 "Главная" -> {
                     item {
-                        Card(shape=RoundedCornerShape(26.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF292538)),elevation=CardDefaults.cardElevation(0.dp)) {
-                            Row(Modifier.fillMaxWidth().height(220.dp),verticalAlignment=Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f).padding(start=20.dp,top=20.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
-                                    Text("ТВОЙ ЛИЧНЫЙ РЕПЕТИТОР",fontSize=9.sp,fontWeight=FontWeight.Bold,color=Color(0xFFCFC5F5),letterSpacing=1.2.sp)
-                                    Text("Понимай предметы.\nНе зубри.",fontSize=24.sp,fontWeight=FontWeight.Bold,color=White,lineHeight=29.sp)
-                                    Text("Понятные объяснения и практика по шагам.",fontSize=12.sp,color=Color(0xFFE0DDEB),lineHeight=18.sp)
-                                    Button(onClick={page="Предметы"},colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8A78D6),contentColor=White),shape=RoundedCornerShape(14.dp),contentPadding=PaddingValues(horizontal=15.dp,vertical=10.dp)) { Text("Начать учиться  →",fontSize=12.sp,fontWeight=FontWeight.SemiBold) }
-                                }
-                                Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.width(130.dp).fillMaxHeight().padding(vertical=8.dp),contentScale=ContentScale.Fit)
+                        Row(Modifier.fillMaxWidth().height(224.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                                Text("ТВОЙ ЛИЧНЫЙ РЕПЕТИТОР",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.2.sp)
+                                Text("Понимай предметы.\nНе зубри.",fontSize=25.sp,fontWeight=FontWeight.Bold,color=Ink,lineHeight=30.sp)
+                                Text("Понятные объяснения и практика по шагам.",fontSize=13.sp,color=Muted,lineHeight=19.sp)
+                                Button(onClick={page="Предметы"},colors=ButtonDefaults.buttonColors(containerColor=Plum,contentColor=White),shape=RoundedCornerShape(14.dp),contentPadding=PaddingValues(horizontal=15.dp,vertical=10.dp)) { Text("Начать учиться  →",fontSize=12.sp,fontWeight=FontWeight.SemiBold) }
                             }
+                            Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.width(142.dp).fillMaxHeight(),contentScale=ContentScale.Fit)
                         }
                     }
                     item {
@@ -267,15 +265,13 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                         }
                     }
                     item {
-                        Box(Modifier.fillMaxWidth().height(158.dp).background(androidx.compose.ui.graphics.Brush.linearGradient(listOf(Color(0xFF292538),Color(0xFF51446A))),RoundedCornerShape(24.dp))) {
-                            Row(Modifier.fillMaxSize().padding(start=18.dp),verticalAlignment=Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                                    Text("СЕЙНА • ТВОЙ РЕПЕТИТОР",fontSize=9.sp,color=Color(0xFFD8C9F5),fontWeight=FontWeight.Bold,letterSpacing=1.sp)
-                                    Text("Давай разберёмся\nв этом вместе.",fontSize=19.sp,color=White,fontWeight=FontWeight.Bold,lineHeight=23.sp)
-                                    Text("Сначала объяснение, затем практика.",fontSize=11.sp,color=Color(0xFFE2DDEC))
-                                }
-                                Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.width(126.dp).fillMaxHeight().padding(vertical=8.dp),contentScale=ContentScale.Fit)
+                        Row(Modifier.fillMaxWidth().height(174.dp),verticalAlignment=Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                                Text("СЕЙНА • ТВОЙ РЕПЕТИТОР",fontSize=10.sp,color=Plum,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
+                                Text("Давай разберёмся\nв этом вместе.",fontSize=20.sp,color=Ink,fontWeight=FontWeight.Bold,lineHeight=25.sp)
+                                Text("Сначала объяснение, затем практика.",fontSize=12.sp,color=Muted)
                             }
+                            Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.width(138.dp).fillMaxHeight(),contentScale=ContentScale.Fit)
                         }
                     }
                     item {
@@ -359,6 +355,28 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                                         }
                                     }
                                 }
+                                if(feedback.isNotBlank()) {
+                                    Divider(color=Rose)
+                                    Text("РЕАКЦИЯ СЕЙНЫ",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.sp)
+                                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
+                                        Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.size(58.dp),contentScale=ContentScale.Fit)
+                                        Column(Modifier.weight(1f)) {
+                                            Text("Выражение после решения",fontSize=13.sp,fontWeight=FontWeight.SemiBold,color=Ink)
+                                            Text("Выбери настроение для следующей реакции",fontSize=11.sp,color=Muted)
+                                        }
+                                    }
+                                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                                        listOf("Обычная","Смущённая","Довольная").forEach { mood ->
+                                            FilterChip(selected=previewMood==mood,onClick={previewMood=mood},label={Text(mood,fontSize=9.sp)})
+                                        }
+                                    }
+                                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
+                                        listOf("Игривость","Сердитая","Очень злая").forEach { mood ->
+                                            FilterChip(selected=previewMood==mood,onClick={previewMood=mood},label={Text(mood,fontSize=9.sp)})
+                                        }
+                                    }
+                                    Text("Важно: сейчас в проекте есть только одна полноценная картинка Сейны. Для разных выражений нужны исходные изображения — низкокачественный атлас больше не используется.",fontSize=10.sp,color=Muted,lineHeight=15.sp)
+                                }
                                 TextButton(onClick={page="Чат"},modifier=Modifier.align(Alignment.CenterHorizontally)) { Text("Не понял? Спроси Сейну") }
                             }
                         }
@@ -368,7 +386,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                     item {
                         Card(colors=CardDefaults.cardColors(containerColor=Ink),shape=RoundedCornerShape(22.dp)) {
                             Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically) {
-                                SeinaPortrait(if(aiState.busy) "Довольная" else "Обычная",Modifier.size(76.dp))
+                                Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.size(82.dp),contentScale=ContentScale.Fit)
                                 Column(Modifier.weight(1f)) {
                                     Text("Сейна",fontWeight=FontWeight.Bold,fontSize=18.sp,color=White)
                                     Text(if(aiState.ready) "Локальная модель подключена" else "Учебный чат • локальный режим",fontSize=12.sp,color=Color(0xFFE7DDE8))
@@ -407,23 +425,8 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                     item {
                         Card(colors=CardDefaults.cardColors(containerColor=Ink),shape=RoundedCornerShape(24.dp)) {
                             Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
-                                SeinaPortrait(previewMood,Modifier.size(100.dp))
+                                Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.size(100.dp),contentScale=ContentScale.Fit)
                                 Column(Modifier.weight(1f)) { Text("Твой профиль",fontSize=20.sp,fontWeight=FontWeight.Bold,color=White);Text("Занимайся в своём темпе.",fontSize=12.sp,color=Rose);Text("$points баллов • ${completed.size} предметов",fontSize=12.sp,color=Color(0xFFE7CDE2)) }
-                            }
-                        }
-                    }
-                    item { SectionHeader("Выражение Сейны","") }
-                    item {
-                        Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                            Row(horizontalArrangement=Arrangement.spacedBy(6.dp),modifier=Modifier.fillMaxWidth()) {
-                                listOf("Обычная","Смущённая","Довольная").forEach { mood ->
-                                    FilterChip(selected=previewMood==mood,onClick={previewMood=mood},label={Text(mood,fontSize=10.sp)})
-                                }
-                            }
-                            Row(horizontalArrangement=Arrangement.spacedBy(6.dp),modifier=Modifier.fillMaxWidth()) {
-                                listOf("Игривость","Сердитая","Очень злая").forEach { mood ->
-                                    FilterChip(selected=previewMood==mood,onClick={previewMood=mood},label={Text(mood,fontSize=10.sp)})
-                                }
                             }
                         }
                     }
@@ -475,22 +478,6 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
             Column(Modifier.weight(1f)){Text(subject.name,fontSize=15.sp,fontWeight=FontWeight.Bold,color=Ink);Text(subject.subtitle,fontSize=11.sp,color=Muted)}
             Column(horizontalAlignment=Alignment.End) { if(done) Text("✓ Пройдено",fontSize=10.sp,color=Color(0xFF3F795E),fontWeight=FontWeight.Bold); Text("›",fontSize=26.sp,color=Plum) }
         }
-    }
-}
-@Composable private fun SeinaPortrait(mood:String,modifier:Modifier=Modifier) {
-    val atlas=ImageBitmap.imageResource(id=R.drawable.seina_atlas)
-    val index=when(mood) {
-        "Обычная","Спокойная","Думает" -> 0
-        "Смущённая","Смущение" -> 1
-        "Довольная","Радостная","Счастливая" -> 2
-        "Игривость","Игриво-довольная" -> 3
-        "Сердитая","Раздражённая" -> 4
-        "Очень злая","Злая" -> 5
-        else -> 0
-    }
-    Canvas(modifier) {
-        val col=index%3; val row=index/3
-        drawImage(atlas,srcOffset=IntOffset(col*80,row*80),srcSize=IntSize(80,80),dstSize=IntSize(size.width.toInt(),size.height.toInt()),filterQuality=FilterQuality.High)
     }
 }
 @Composable private fun TriangleDiagram() {
