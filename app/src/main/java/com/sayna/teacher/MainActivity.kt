@@ -239,7 +239,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                         }
                     }
                     item {
-                        Card(colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(24.dp)) {
+                        Card(colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(26.dp),elevation=CardDefaults.cardElevation(defaultElevation=2.dp)) {
                             Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
                                 Row(verticalAlignment=Alignment.CenterVertically) {
                                     Box(Modifier.size(42.dp).background(Rose,CircleShape),contentAlignment=Alignment.Center){Text(subjectList.first{it.name==selectedSubject}.mark,color=Plum,fontWeight=FontWeight.Bold)}
@@ -265,7 +265,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                         }
                     }
                     item {
-                        Card(colors=CardDefaults.cardColors(containerColor=Color(0xFFF0EAF3)),shape=RoundedCornerShape(22.dp)) {
+                        Card(colors=CardDefaults.cardColors(containerColor=Color(0xFFF0EAF3)),shape=RoundedCornerShape(24.dp),elevation=CardDefaults.cardElevation(defaultElevation=1.dp)) {
                             Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
                                 Text("3. ТЕПЕРЬ ПОПРОБУЙ САМ",fontSize=11.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.sp)
                                 Text(exercise.question,fontSize=16.sp,fontWeight=FontWeight.SemiBold,color=Ink,lineHeight=22.sp)
@@ -379,13 +379,13 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Text(title,Modifier.weight(1f),fontSize=18.sp,fontWeight=FontWeight.Bold,color=Ink);if(action.isNotBlank()) TextButton(onClick=onClick){Text(action,color=Plum)} }
 }
 @Composable private fun StatCard(value:String,label:String,modifier:Modifier=Modifier) {
-    Card(modifier,colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(16.dp)) { Column(Modifier.padding(11.dp)) { Text(value,fontSize=14.sp,fontWeight=FontWeight.Bold,color=Plum);Text(label,fontSize=10.sp,color=Muted) } }
+    Card(modifier,colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(18.dp),elevation=CardDefaults.cardElevation(defaultElevation=2.dp)) { Column(Modifier.padding(13.dp),verticalArrangement=Arrangement.spacedBy(3.dp)) { Text(value,fontSize=14.sp,fontWeight=FontWeight.Bold,color=Plum);Text(label,fontSize=10.sp,color=Muted) } }
 }
 @Composable private fun ActionTile(title:String,desc:String,mark:String,modifier:Modifier=Modifier,onClick:()->Unit) {
-    Card(modifier.clickable(onClick=onClick),colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(20.dp)) { Column(Modifier.padding(15.dp)) { Text(mark,fontSize=22.sp,color=Plum);Spacer(Modifier.height(8.dp));Text(title,fontWeight=FontWeight.Bold,color=Ink);Text(desc,fontSize=11.sp,color=Muted) } }
+    Card(modifier.clickable(onClick=onClick),colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(22.dp),elevation=CardDefaults.cardElevation(defaultElevation=2.dp)) { Column(Modifier.padding(15.dp)) { Text(mark,fontSize=22.sp,color=Plum);Spacer(Modifier.height(8.dp));Text(title,fontWeight=FontWeight.Bold,color=Ink);Text(desc,fontSize=11.sp,color=Muted) } }
 }
 @Composable private fun SubjectTile(subject:Subject,compact:Boolean=false,done:Boolean=false,onClick:()->Unit) {
-    Card(modifier=Modifier.fillMaxWidth().clickable(onClick=onClick),colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(19.dp)) {
+    Card(modifier=Modifier.fillMaxWidth().clickable(onClick=onClick),colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(21.dp),elevation=CardDefaults.cardElevation(defaultElevation=1.dp)) {
         Row(Modifier.padding(if(compact) 13.dp else 15.dp),verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.size(if(compact) 43.dp else 48.dp).background(subject.color,CircleShape),contentAlignment=Alignment.Center){Text(subject.mark,fontSize=20.sp,color=Plum,fontWeight=FontWeight.Bold)}
             Spacer(Modifier.width(13.dp))
