@@ -119,7 +119,6 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
     var page by remember { mutableStateOf("Главная") }
     var selectedSubject by remember { mutableStateOf("Алгебра") }
     var persona by remember { mutableStateOf(savedPersona) }
-    var previewMood by remember { mutableStateOf("Обычная") }
     var points by remember { mutableIntStateOf(savedPoints) }
     var answer by remember { mutableStateOf("") }
     var feedback by remember { mutableStateOf("") }
@@ -383,23 +382,21 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                                     Divider(color=Rose)
                                     Text("РЕАКЦИЯ СЕЙНЫ",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.sp)
                                     Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                        Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.size(58.dp),contentScale=ContentScale.Fit)
+                                        Image(
+                                            painter=painterResource(
+                                                if(feedback.startsWith("Верно")) R.drawable.seina_happy
+                                                else if(persona=="Цундэрэ") R.drawable.seina_tsun
+                                                else R.drawable.seina_thoughtful
+                                            ),
+                                            contentDescription="Выражение лица Сейны",
+                                            modifier=Modifier.size(76.dp),
+                                            contentScale=ContentScale.Fit
+                                        )
                                         Column(Modifier.weight(1f)) {
                                             Text(if(feedback.startsWith("Верно")) "Сейна довольна твоим ответом" else "Сейна задумалась вместе с тобой",fontSize=13.sp,fontWeight=FontWeight.SemiBold,color=Ink)
-                                            Text(if(feedback.startsWith("Верно")) "Отлично! Продолжим в том же духе." else "Посмотри на подсказку и попробуй ещё раз.",fontSize=11.sp,color=Muted)
+                                            Text(if(feedback.startsWith("Верно")) "Хм, правильно. Я даже немного рада… но не настолько." else "Не спеши. Давай разберём ошибку по шагам.",fontSize=11.sp,color=Muted)
                                         }
                                     }
-                                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                                        listOf("Обычная","Смущённая","Довольная").forEach { mood ->
-                                            FilterChip(selected=previewMood==mood,onClick={previewMood=mood},label={Text(mood,fontSize=9.sp)})
-                                        }
-                                    }
-                                    Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.spacedBy(5.dp)) {
-                                        listOf("Игривость","Сердитая","Очень злая").forEach { mood ->
-                                            FilterChip(selected=previewMood==mood,onClick={previewMood=mood},label={Text(mood,fontSize=9.sp)})
-                                        }
-                                    }
-                                    Text("Важно: сейчас в проекте есть только одна полноценная картинка Сейны. Для разных выражений нужны исходные изображения — низкокачественный атлас больше не используется.",fontSize=10.sp,color=Muted,lineHeight=15.sp)
                                 }
                                 TextButton(onClick={page="Чат"},modifier=Modifier.align(Alignment.CenterHorizontally)) { Text("Не понял? Спроси Сейну") }
                             }
