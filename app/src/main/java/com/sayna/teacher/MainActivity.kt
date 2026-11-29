@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -133,7 +134,7 @@ private fun SaynaApp(savedPoints: Int, onPoints: (Int) -> Unit, savedPersona: St
                 }
                 "Настройки" -> {
                     item { SectionTitle("Характер Сайны") }
-                    item { SaynaSprite(mood,Modifier.size(150.dp).align(Alignment.CenterHorizontally)) }
+                    item { SaynaSprite(mood,Modifier.size(150.dp).fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally)) }
                     item { Text("Выбери манеру общения. Персонаж останется Сайной, изменится только поведение.",color=Plum) }
                     items(listOf("Цундере","Дружелюбная","Строгий преподаватель","Спокойная","Весёлая")) { option ->
                         Card(modifier=Modifier.fillMaxWidth().clickable { persona=option;onPersona(option) }, colors=CardDefaults.cardColors(containerColor=if(persona==option) Rose else Color.White)) {
