@@ -7,6 +7,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,6 +25,8 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.nativeCanvas
@@ -144,10 +147,11 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
         containerColor=Paper,
         bottomBar={
             NavigationBar(containerColor=White, tonalElevation=8.dp) {
-                val tabs=listOf("Главная","Предметы","Практика","Чат","Профиль")
-                val icons=listOf("⌂","▦","✎","◌","☼")
+                val tabs=listOf("Главная","Учёба","Сейна")
+                val icons=listOf("⌂","▦","✦")
                 tabs.forEachIndexed { index,tab ->
-                    NavigationBarItem(selected=page==tab,onClick={page=tab},
+                    val target=when(tab){"Учёба"->"Практика";"Сейна"->"Профиль";else->"Главная"}
+                    NavigationBarItem(selected=(if(tab=="Учёба") page=="Практика"||page=="Предметы"||page=="Чат" else if(tab=="Сейна") page=="Профиль" else page=="Главная"),onClick={page=target},
                         icon={Text(icons[index],fontSize=21.sp,color=if(page==tab) Plum else Muted)},
                         label={Text(tab,fontSize=10.sp)},alwaysShowLabel=true)
                 }
@@ -162,7 +166,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
             item {
                 Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
-                        Text("СЕЙНА",fontSize=12.sp,fontWeight=FontWeight.ExtraBold,color=Plum,letterSpacing=2.sp)
+                        Text("SAYNA TEACHER",fontSize=12.sp,fontWeight=FontWeight.ExtraBold,color=Plum,letterSpacing=2.sp)
                         Text(when(page){"Главная"->"Твоя учебная студия";"Предметы"->"Выбери направление";"Практика"->"Время потренироваться";"Чат"->"Диалог с Сейной";else->"Твой профиль"},fontSize=22.sp,fontWeight=FontWeight.Bold,color=Ink)
                     }
                     Box(Modifier.size(44.dp).background(Rose,CircleShape),contentAlignment=Alignment.Center){Text("✦",fontSize=22.sp,color=Plum)}
@@ -173,7 +177,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                     item {
                         Card(shape=RoundedCornerShape(28.dp),colors=CardDefaults.cardColors(containerColor=Ink)) {
                             Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
-                                SeinaPortrait("Обычная",Modifier.size(118.dp))
+                                Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна с руками вперёд",modifier=Modifier.width(118.dp).height(150.dp),contentScale=ContentScale.Crop)
                                 Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text("Ну, привет!",fontSize=22.sp,fontWeight=FontWeight.Bold,color=White)
@@ -241,8 +245,14 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                                     Column { Text("УРОК 01",fontSize=10.sp,color=Muted,fontWeight=FontWeight.Bold,letterSpacing=1.sp);Text(exercise.title,fontSize=19.sp,fontWeight=FontWeight.Bold,color=Ink) }
                                 }
                                 Divider(color=Paper)
-                                Text("РАЗБЕРЁМ ПРАВИЛО",fontSize=11.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.sp)
+                                Text("1. СНАЧАЛА ПОЙМИ ПРАВИЛО",fontSize=11.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.sp)
                                 Text(exercise.rule,fontSize=14.sp,color=Ink,lineHeight=21.sp)
+                                Divider(color=Paper)
+                                Text("2. РАЗБОР ПРИМЕРА ПО ШАГАМ",fontSize=11.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.sp)
+                                Text(exercise.explanation,fontSize=14.sp,color=Ink,lineHeight=22.sp)
+                                Surface(color=Color(0xFFF4EFF6),shape=RoundedCornerShape(12.dp)) {
+                                    Text("Подсказка: ${exercise.hint}",Modifier.fillMaxWidth().padding(12.dp),fontSize=13.sp,color=Plum,lineHeight=19.sp)
+                                }
                                 if(selectedSubject=="Геометрия") TriangleDiagram()
                                 if(selectedSubject=="Алгебра") {
                                     Box(Modifier.fillMaxWidth().background(Paper,RoundedCornerShape(14.dp)).padding(14.dp),contentAlignment=Alignment.Center) {
@@ -255,7 +265,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                     item {
                         Card(colors=CardDefaults.cardColors(containerColor=Color(0xFFF0EAF3)),shape=RoundedCornerShape(22.dp)) {
                             Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                                Text("ТВОЯ ОЧЕРЕДЬ",fontSize=11.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.sp)
+                                Text("3. ТЕПЕРЬ ПОПРОБУЙ САМ",fontSize=11.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.sp)
                                 Text(exercise.question,fontSize=16.sp,fontWeight=FontWeight.SemiBold,color=Ink,lineHeight=22.sp)
                                 OutlinedTextField(value=answer,onValueChange={answer=it;feedback=""},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Твой ответ")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Text),shape=RoundedCornerShape(14.dp))
                                 Button(onClick={
@@ -395,7 +405,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
     }
     Canvas(modifier) {
         val col=index%3; val row=index/3
-        drawImage(atlas,srcOffset=IntOffset(col*80,row*80),srcSize=IntSize(80,80),dstSize=IntSize(size.width.toInt(),size.height.toInt()))
+        drawImage(atlas,srcOffset=IntOffset(col*120,row*80),srcSize=IntSize(120,80),dstSize=IntSize(size.width.toInt(),size.height.toInt()))
     }
 }
 @Composable private fun TriangleDiagram() {
