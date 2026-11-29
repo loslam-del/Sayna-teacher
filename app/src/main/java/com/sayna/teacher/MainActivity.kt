@@ -111,6 +111,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
     var page by remember { mutableStateOf("Главная") }
     var selectedSubject by remember { mutableStateOf("Алгебра") }
     var persona by remember { mutableStateOf(savedPersona) }
+    var previewMood by remember { mutableStateOf("Обычная") }
     var points by remember { mutableIntStateOf(savedPoints) }
     var answer by remember { mutableStateOf("") }
     var feedback by remember { mutableStateOf("") }
@@ -311,8 +312,23 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                     item {
                         Card(colors=CardDefaults.cardColors(containerColor=Ink),shape=RoundedCornerShape(24.dp)) {
                             Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
-                                SeinaPortrait("Смущённая",Modifier.size(100.dp))
+                                SeinaPortrait(previewMood,Modifier.size(100.dp))
                                 Column(Modifier.weight(1f)) { Text("Твой профиль",fontSize=20.sp,fontWeight=FontWeight.Bold,color=White);Text("Занимайся в своём темпе.",fontSize=12.sp,color=Rose);Text("$points баллов • ${completed.size} предметов",fontSize=12.sp,color=Color(0xFFE7CDE2)) }
+                            }
+                        }
+                    }
+                    item { SectionHeader("Выражение Сейны","") }
+                    item {
+                        Column(verticalArrangement=Arrangement.spacedBy(8.dp)) {
+                            Row(horizontalArrangement=Arrangement.spacedBy(6.dp),modifier=Modifier.fillMaxWidth()) {
+                                listOf("Обычная","Смущённая","Довольная").forEach { mood ->
+                                    FilterChip(selected=previewMood==mood,onClick={previewMood=mood},label={Text(mood,fontSize=10.sp)})
+                                }
+                            }
+                            Row(horizontalArrangement=Arrangement.spacedBy(6.dp),modifier=Modifier.fillMaxWidth()) {
+                                listOf("Игривость","Сердитая","Очень злая").forEach { mood ->
+                                    FilterChip(selected=previewMood==mood,onClick={previewMood=mood},label={Text(mood,fontSize=10.sp)})
+                                }
                             }
                         }
                     }
