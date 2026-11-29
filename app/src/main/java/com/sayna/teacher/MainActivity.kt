@@ -186,7 +186,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                                     Text("Понятные объяснения и практика по шагам.",fontSize=12.sp,color=Color(0xFFE0DDEB),lineHeight=18.sp)
                                     Button(onClick={page="Предметы"},colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8A78D6),contentColor=White),shape=RoundedCornerShape(14.dp),contentPadding=PaddingValues(horizontal=15.dp,vertical=10.dp)) { Text("Начать учиться  →",fontSize=12.sp,fontWeight=FontWeight.SemiBold) }
                                 }
-                                Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.width(130.dp).fillMaxHeight(),contentScale=ContentScale.Crop)
+                                Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.width(130.dp).fillMaxHeight().padding(vertical=8.dp),contentScale=ContentScale.Fit)
                             }
                         }
                     }
@@ -273,7 +273,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                                     Text("Давай разберёмся\nв этом вместе.",fontSize=19.sp,color=White,fontWeight=FontWeight.Bold,lineHeight=23.sp)
                                     Text("Сначала объяснение, затем практика.",fontSize=11.sp,color=Color(0xFFE2DDEC))
                                 }
-                                Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.width(126.dp).fillMaxHeight(),contentScale=ContentScale.Crop)
+                                Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.width(126.dp).fillMaxHeight().padding(vertical=8.dp),contentScale=ContentScale.Fit)
                             }
                         }
                     }
@@ -334,7 +334,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                         Card(colors=CardDefaults.cardColors(containerColor=Color(0xFFEDEAF7)),shape=RoundedCornerShape(24.dp),elevation=CardDefaults.cardElevation(0.dp)) {
                             Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
                                 Row(verticalAlignment=Alignment.CenterVertically) {
-                                    SeinaPortrait(if(feedback.startsWith("Верно")) "Довольная" else if(feedback.isNotBlank()) "Смущённая" else "Обычная",Modifier.size(48.dp))
+                                    Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.size(64.dp),contentScale=ContentScale.Fit)
                                     Spacer(Modifier.width(10.dp))
                                     Column {
                                         Text("Теперь твоя очередь",fontSize=16.sp,fontWeight=FontWeight.Bold,color=Ink)
@@ -489,7 +489,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
     }
     Canvas(modifier) {
         val col=index%3; val row=index/3
-        drawImage(atlas,srcOffset=IntOffset(col*80,row*80),srcSize=IntSize(80,80),dstSize=IntSize(size.width.toInt(),size.height.toInt()))
+        drawImage(atlas,srcOffset=IntOffset(col*80,row*80),srcSize=IntSize(80,80),dstSize=IntSize(size.width.toInt(),size.height.toInt()),filterQuality=FilterQuality.High)
     }
 }
 @Composable private fun TriangleDiagram() {
