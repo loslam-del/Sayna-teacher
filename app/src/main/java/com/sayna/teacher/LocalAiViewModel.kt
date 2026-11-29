@@ -39,13 +39,14 @@ class LocalAiViewModel(app:Application):AndroidViewModel(app) {
     private val mutex=Mutex()
     private var engine:Engine?=null
     private var conversation:Conversation?=null
+    private var loadedModelPath:String?=null
     private val mutableState=MutableStateFlow(LocalAiState())
     val state:StateFlow<LocalAiState> = mutableState.asStateFlow()
 
     fun load(modelPath:String) {
         scope.launch {
             mutex.withLock {
-                if(engine?.engineConfig?.modelPath==modelPath && conversation!=null) return@withLock
+                if(loadedModelPath==modelPath && conversation!=null) return@withLock
                 release()
                 mutableState.value=LocalAiState(loading=true)
                 try {
@@ -61,6 +62,7 @@ class LocalAiViewModel(app:Application):AndroidViewModel(app) {
                         throw e
                     }
                     engine=candidate
+                    loadedModelPath=modelPath
                     conversation=candidate.createConversation(
                         ConversationConfig(
                             systemInstruction=Contents.of(
@@ -109,6 +111,7 @@ class LocalAiViewModel(app:Application):AndroidViewModel(app) {
         conversation=null
         engine?.close()
         engine=null
+        loadedModelPath=null
     }
 
     override fun onCleared() {
