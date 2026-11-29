@@ -1,6 +1,6 @@
-# Sayna Teacher — Android
+# Сейна — личный репетитор — Android
 
-Offline-first Android study companion featuring Sayna, a tsundere-style tutor.
+Offline-first Android study companion featuring Seina, a tsundere-style tutor.
 
 ## Current starter features
 - Jetpack Compose interface with Home, Subjects, Practice, Progress and Chat sections.
@@ -20,3 +20,7 @@ Or use the included GitHub Actions workflow to build a debug APK.
 4. Add more subjects, lessons, accessibility and tests.
 
 No network permission is requested in this initial offline prototype.
+
+
+## Character
+The in-app tutor is named Сейна. Her default personality is tsundere; the app includes selectable communication styles.
