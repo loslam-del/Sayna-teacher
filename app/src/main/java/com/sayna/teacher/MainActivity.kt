@@ -1,8 +1,12 @@
 package com.sayna.teacher
 
+import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -11,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,255 +24,370 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import java.io.File
 
-private val Ink = Color(0xFF28232D)
-private val Plum = Color(0xFF72566F)
-private val Paper = Color(0xFFF6F1F5)
-private val Rose = Color(0xFFEADCE8)
-private val Lilac = Color(0xFFBDA9C1)
-private val subjects = listOf(
-    "Алгебра" to "Дроби, формулы, уравнения",
-    "Геометрия" to "Теоремы, чертежи, доказательства",
-    "Физика" to "Формулы, величины, задачи",
-    "Химия" to "Элементы, формулы, реакции",
-    "Русский язык" to "Орфография, пунктуация, грамматика",
-    "История" to "События, даты, причины и итоги",
-    "Биология" to "Клетка, организм, системы органов",
-    "География" to "Карты, климат, природные зоны",
-    "Английский язык" to "Грамматика, слова, чтение"
+private val Ink = Color(0xFF282331)
+private val Muted = Color(0xFF82788B)
+private val Plum = Color(0xFF76556F)
+private val Paper = Color(0xFFF7F4F8)
+private val Rose = Color(0xFFEFE3ED)
+private val Lilac = Color(0xFFDCD0E7)
+private val White = Color.White
+
+private data class Subject(val name:String,val subtitle:String,val mark:String,val color:Color)
+private val subjectList = listOf(
+    Subject("Алгебра","Выражения, дроби и уравнения","x²",Color(0xFFECE1F2)),
+    Subject("Геометрия","Фигуры, углы и доказательства","△",Color(0xFFE2EAF4)),
+    Subject("Физика","Величины, формулы и задачи","∑",Color(0xFFE3EEE9)),
+    Subject("Химия","Элементы и химические формулы","⚗",Color(0xFFF2E8DD)),
+    Subject("Русский язык","Орфография и пунктуация","А",Color(0xFFF3E2E7)),
+    Subject("История","События, причины и итоги","⌛",Color(0xFFECE8DA)),
+    Subject("Биология","Клетка и живые организмы","❀",Color(0xFFE2EEE2)),
+    Subject("География","Земля, карты и климат","◎",Color(0xFFE0EBF0)),
+    Subject("Английский","Грамматика и словарный запас","Aa",Color(0xFFEAE4F2))
+)
+private data class Exercise(val title:String,val rule:String,val question:String,val answer:String,val explanation:String,val hint:String)
+
+private val exercises = mapOf(
+    "Алгебра" to Exercise("Сокращение алгебраических дробей","Разложи числитель и знаменатель на множители. Сокращать можно только одинаковые множители, а не отдельные слагаемые.","Упрости (x² − 25) / (x − 5). Напиши результат без пробелов.","x+5","x² − 25 = (x − 5)(x + 5). При x ≠ 5 сокращаем общий множитель (x − 5).","Вспомни формулу разности квадратов: a² − b² = (a − b)(a + b)."),
+    "Геометрия" to Exercise("Углы равнобедренного треугольника","В равнобедренном треугольнике углы при основании равны. Сумма углов любого треугольника равна 180°.","AB = AC, угол A = 40°. Найди угол B. Введи только число.","70","Сумма углов при основании: 180° − 40° = 140°. Каждый из них равен 140° / 2 = 70°.","Сначала вычти угол A из 180°, затем раздели остаток на 2."),
+    "Физика" to Exercise("Равномерное движение","Скорость равна отношению пути ко времени: v = s / t.","Путь 150 м пройден за 30 с. Найди скорость в м/с.","5","v = 150 / 30 = 5 м/с.","Раздели весь путь на время движения."),
+    "Химия" to Exercise("Состав молекулы воды","Химическая формула H₂O показывает состав одной молекулы. Индекс относится к символу перед ним.","Сколько атомов водорода в молекуле H₂O?","2","Индекс 2 после H означает два атома водорода. У кислорода индекса нет — значит, один атом.","Посмотри на маленькую цифру после символа H."),
+    "Русский язык" to Exercise("Проверяемая безударная гласная","Чтобы проверить безударную гласную в корне, подбери однокоренное слово, где эта гласная стоит под ударением.","Вставь букву: тр_ва. Напиши одну букву.","а","Проверочное слово — «травы»: гласная А находится под ударением.","Подбери форму или однокоренное слово: много чего?"),
+    "История" to Exercise("Работа с историческим событием","Историческое событие изучают через причины, ход, участников и последствия.","Как называется то, к чему привело историческое событие?","последствия","Последствия — результаты и изменения, возникшие после события. Их важно отличать от причин.","Это то, что произошло после события."),
+    "Биология" to Exercise("Строение клетки","В школьной модели клетки ядро хранит основную часть наследственной информации; мембрана отделяет клетку от среды.","Какая структура клетки содержит основную часть наследственной информации?","ядро","Ядро содержит основную часть наследственной информации клетки.","Это органоид, который часто называют центром управления клеткой."),
+    "География" to Exercise("Параллели и экватор","Экватор — нулевая параллель, которая делит Землю на Северное и Южное полушария.","Как называется самая большая параллель Земли?","экватор","Экватор — самая большая параллель, равноудалённая от полюсов.","Это нулевая параллель."),
+    "Английский" to Exercise("Глагол to be","В Present Simple с he, she, it используется форма is; с I — am; с you, we, they — are.","She ___ a student. Введи пропущенное слово.","is","С местоимением She используется форма is.","She — это третье лицо единственного числа.")
 )
 
 class MainActivity : ComponentActivity() {
-    override fun onCreate(savedInstanceState: Bundle?) {
+    override fun onCreate(savedInstanceState:Bundle?) {
         super.onCreate(savedInstanceState)
-        val prefs = getSharedPreferences("sayna_progress", MODE_PRIVATE)
+        val prefs=getSharedPreferences("seina_app",MODE_PRIVATE)
         setContent {
-            MaterialTheme(colorScheme = lightColorScheme(primary = Plum, background = Paper, surface = Color.White)) {
-                SeinaApp(prefs.getInt("points", 0), { prefs.edit().putInt("points", it).apply() },
-                    prefs.getString("persona", "Цундере") ?: "Цундере",
-                    { prefs.edit().putString("persona", it).apply() })
+            val vm:LocalAiViewModel = viewModel()
+            SeinaTheme {
+                SeinaApp(
+                    savedPoints=prefs.getInt("points",0),
+                    savedPersona=prefs.getString("persona","Цундере") ?: "Цундере",
+                    savedModel=prefs.getString("model_path",null),
+                    onSavePoints={prefs.edit().putInt("points",it).apply()},
+                    onSavePersona={prefs.edit().putString("persona",it).apply()},
+                    onSaveModel={prefs.edit().putString("model_path",it).apply()},
+                    ai=vm
+                )
             }
         }
     }
 }
 
 @Composable
-private fun SeinaApp(savedPoints: Int, onPoints: (Int) -> Unit, savedPersona: String, onPersona: (String) -> Unit) {
+private fun SeinaTheme(content:@Composable ()->Unit) {
+    MaterialTheme(
+        colorScheme=lightColorScheme(primary=Plum,onPrimary=White,secondary=Color(0xFF9B7D9C),background=Paper,surface=White,onSurface=Ink),
+        typography=Typography(bodyLarge=Typography().bodyLarge.copy(color=Ink),titleLarge=Typography().titleLarge.copy(fontWeight=FontWeight.Bold,color=Ink)),
+        content=content
+    )
+}
+
+@Composable
+private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,onSavePoints:(Int)->Unit,onSavePersona:(String)->Unit,onSaveModel:(String)->Unit,ai:LocalAiViewModel) {
     var page by remember { mutableStateOf("Главная") }
+    var selectedSubject by remember { mutableStateOf("Алгебра") }
+    var persona by remember { mutableStateOf(savedPersona) }
     var points by remember { mutableIntStateOf(savedPoints) }
-    var subject by remember { mutableStateOf("Алгебра") }
     var answer by remember { mutableStateOf("") }
     var feedback by remember { mutableStateOf("") }
-    var persona by remember { mutableStateOf(savedPersona) }
-    var mood by remember { mutableStateOf("Обычная") }
-    var message by remember { mutableStateOf("") }
-    var chat by remember { mutableStateOf(listOf("С-Слушай! Раз уж ты открыл приложение, давай займёмся делом. Не то чтобы я ждала…")) }
-    var lessonIndex by remember { mutableIntStateOf(0) }
-
-    Scaffold(containerColor = Paper, bottomBar = {
-        NavigationBar(containerColor = Color.White) {
-            listOf("Главная", "Предметы", "Практика", "Прогресс", "Чат").forEach { tab ->
-                NavigationBarItem(selected = page == tab, onClick = { page = tab },
-                    icon = { Text(when(tab) { "Главная" -> "⌂"; "Предметы" -> "▤"; "Практика" -> "✎"; "Прогресс" -> "↗"; else -> "♡" }, fontSize = 20.sp) },
-                    label = { Text(tab, fontSize = 10.sp) })
+    var completed by remember { mutableStateOf(setOf<String>()) }
+    var chatInput by remember { mutableStateOf("") }
+    var chatLines by remember { mutableStateOf(listOf("Сейна: Привет. Выбери тему или задай вопрос — разберём всё по шагам.")) }
+    val aiState by ai.state.collectAsStateWithLifecycle()
+    val scope= rememberCoroutineScope()
+    val context= androidx.compose.ui.platform.LocalContext.current
+    val launcher= rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri:Uri? ->
+        if(uri!=null) {
+            scope.launch(Dispatchers.IO) {
+                try {
+                    val file=File(context.filesDir,"seina-model.litertlm")
+                    context.contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { output -> input.copyTo(output) } }
+                    withContextMain {
+                        onSaveModel(file.absolutePath)
+                        ai.load(file.absolutePath)
+                        page="Настройки"
+                    }
+                } catch(e:Exception) {
+                    withContextMain { chatLines=chatLines+"Сейна: Не удалось скопировать файл модели: ${e.message ?: "ошибка чтения"}" }
+                }
             }
         }
-    }) { padding ->
-        LazyColumn(Modifier.fillMaxSize().padding(padding).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            item { Spacer(Modifier.height(8.dp)); Text("SAYNA TEACHER  •  OFFLINE", color = Plum, fontSize = 11.sp, fontWeight = FontWeight.Bold) }
+    }
+    val exercise=exercises[selectedSubject] ?: exercises.getValue("Алгебра")
+    Scaffold(
+        containerColor=Paper,
+        bottomBar={
+            NavigationBar(containerColor=White, tonalElevation=8.dp) {
+                val tabs=listOf("Главная","Предметы","Практика","Чат","Профиль")
+                val icons=listOf("⌂","▦","✎","◌","☼")
+                tabs.forEachIndexed { index,tab ->
+                    NavigationBarItem(selected=page==tab,onClick={page=tab},
+                        icon={Text(icons[index],fontSize=21.sp,color=if(page==tab) Plum else Muted)},
+                        label={Text(tab,fontSize=10.sp)},alwaysShowLabel=true)
+                }
+            }
+        }
+    ) { padding ->
+        LazyColumn(
+            modifier=Modifier.fillMaxSize().padding(padding),
+            contentPadding=PaddingValues(start=18.dp,end=18.dp,top=16.dp,bottom=22.dp),
+            verticalArrangement=Arrangement.spacedBy(14.dp)
+        ) {
+            item {
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f)) {
+                        Text("СЕЙНА",fontSize=12.sp,fontWeight=FontWeight.ExtraBold,color=Plum,letterSpacing=2.sp)
+                        Text(when(page){"Главная"->"Твоя учебная студия";"Предметы"->"Выбери направление";"Практика"->"Время потренироваться";"Чат"->"Диалог с Сейной";else->"Твой профиль"},fontSize=22.sp,fontWeight=FontWeight.Bold,color=Ink)
+                    }
+                    Box(Modifier.size(44.dp).background(Rose,CircleShape),contentAlignment=Alignment.Center){Text("✦",fontSize=22.sp,color=Plum)}
+                }
+            }
             when(page) {
                 "Главная" -> {
                     item {
-                        Card(colors = CardDefaults.cardColors(containerColor = Ink), shape = RoundedCornerShape(24.dp)) {
-                            Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                SeinaSprite(mood, Modifier.size(118.dp))
+                        Card(shape=RoundedCornerShape(28.dp),colors=CardDefaults.cardColors(containerColor=Ink)) {
+                            Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
+                                SeinaPortrait("Обычная",Modifier.size(118.dp))
+                                Spacer(Modifier.width(10.dp))
                                 Column(Modifier.weight(1f)) {
-                                    Text("Ну наконец-то!", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
+                                    Text("Ну, привет!",fontSize=22.sp,fontWeight=FontWeight.Bold,color=White)
                                     Spacer(Modifier.height(6.dp))
-                                    Text("Выбирай предмет. Сегодня мы точно разберёмся с тем, что не получается.", color = Rose, fontSize = 13.sp)
-                                    Text("✦ Сейна • $persona", color = Color(0xFFE6CBE1), fontSize = 11.sp)
+                                    Text("Я Сейна. Помогу разобраться с темами, а не просто выдать ответ.",fontSize=13.sp,color=Color(0xFFE9DFEA),lineHeight=18.sp)
+                                    Spacer(Modifier.height(9.dp))
+                                    Text("✦ Режим: $persona",fontSize=11.sp,color=Color(0xFFE6CBE1),fontWeight=FontWeight.SemiBold)
                                 }
                             }
                         }
                     }
-                    item { SectionTitle("Продолжить обучение") }
-                    item { SubjectCard("Алгебра", "Дроби, формулы и преобразования", "x²") { subject="Алгебра"; page="Практика" } }
-                    item { SubjectCard("Геометрия", "Чертежи, углы и доказательства", "△") { subject="Геометрия"; page="Практика" } }
-                    item { SectionTitle("Все предметы") }
-                    items(subjects.drop(2)) { (name, desc) -> SubjectCard(name, desc, "✦") { subject=name; page="Практика" } }
-                    item { OutlinedButton(onClick={page="Настройки"}, modifier=Modifier.fillMaxWidth()) { Text("Настроить характер Сайны") } }
+                    item { Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                        StatCard("✦ $points","баллов",Modifier.weight(1f))
+                        StatCard("${completed.size} / 9","предметов",Modifier.weight(1f))
+                        StatCard(if(aiState.ready) "ОНЛАЙН" else "OFFLINE","локальный ИИ",Modifier.weight(1f))
+                    } }
+                    item { SectionHeader("Продолжить обучение","Все предметы") { page="Предметы" } }
+                    item { SubjectTile(subjectList[0],true) { selectedSubject="Алгебра";answer="";feedback="";page="Практика" } }
+                    item { SubjectTile(subjectList[1],true) { selectedSubject="Геометрия";answer="";feedback="";page="Практика" } }
+                    item { SectionHeader("Быстрый старт","") }
+                    item {
+                        Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
+                            ActionTile("Практика","Проверить знания","✎",Modifier.weight(1f)){page="Практика"}
+                            ActionTile("Спросить","Задать вопрос","◌",Modifier.weight(1f)){page="Чат"}
+                        }
+                    }
+                    item {
+                        Card(colors=CardDefaults.cardColors(containerColor=Rose),shape=RoundedCornerShape(20.dp)) {
+                            Row(Modifier.fillMaxWidth().clickable{page="Профиль"}.padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
+                                Text("⚙",fontSize=23.sp,color=Plum); Spacer(Modifier.width(12.dp))
+                                Column(Modifier.weight(1f)){Text("Настроить Сейну",fontWeight=FontWeight.Bold,color=Ink);Text("Характер, модель и параметры приложения",fontSize=12.sp,color=Muted)}
+                                Text("›",fontSize=24.sp,color=Plum)
+                            }
+                        }
+                    }
                 }
                 "Предметы" -> {
-                    item { SectionTitle("Предметы • 8 класс") }
-                    item { Text("Выбери предмет, чтобы открыть уроки и задания.", color=Plum) }
-                    items(subjects) { (name, desc) -> SubjectCard(name, desc, "›") { subject=name; lessonIndex=0; answer=""; feedback=""; page="Практика" } }
+                    item { Text("Учебные направления",color=Muted,fontSize=13.sp) }
+                    items(subjectList) { subject ->
+                        SubjectTile(subject) { selectedSubject=subject.name;answer="";feedback="";page="Практика" }
+                    }
                 }
                 "Практика" -> {
-                    item { SectionTitle(subject) }
                     item {
-                        Row(horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                            subjects.take(2).forEach { (name,_) -> FilterChip(selected=subject==name,onClick={subject=name;answer="";feedback=""},label={Text(name)}) }
+                        Text("ПРЕДМЕТ",fontSize=11.sp,color=Muted,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
+                        Row(horizontalArrangement=Arrangement.spacedBy(8.dp),modifier=Modifier.fillMaxWidth()) {
+                            subjectList.take(3).forEach { s ->
+                                FilterChip(selected=selectedSubject==s.name,onClick={selectedSubject=s.name;answer="";feedback=""},label={Text(s.name,fontSize=11.sp)})
+                            }
+                        }
+                        var expanded by remember { mutableStateOf(false) }
+                        Box {
+                            OutlinedButton(onClick={expanded=true},modifier=Modifier.fillMaxWidth()) { Text("Другой предмет: $selectedSubject"); Spacer(Modifier.weight(1f));Text("⌄") }
+                            DropdownMenu(expanded=expanded,onDismissRequest={expanded=false}) {
+                                subjectList.forEach { s -> DropdownMenuItem(text={Text(s.name)},onClick={selectedSubject=s.name;answer="";feedback="";expanded=false}) }
+                            }
                         }
                     }
-                    when(subject) {
-                        "Алгебра" -> AlgebraLesson(answer, {answer=it}, feedback, { feedback=it; mood=if(it.startsWith("Пока") || it.startsWith("Не")) "Недовольная" else "Обычная" }, { points+=10; onPoints(points); mood="Довольная" })
-                        "Геометрия" -> GeometryLesson(answer, {answer=it}, feedback, {feedback=it}, {points+=10;onPoints(points);mood="Довольная"})
-                        "Физика" -> FormulaLesson("Физика","Скорость", "v = s / t", "Путь 120 м пройден за 20 секунд. Найди скорость.", "6", "Скорость равна пути, делённому на время: 120 / 20 = 6 м/с.", answer,{answer=it},feedback,{feedback=it;mood=if(it.startsWith("Не") || it.startsWith("Пока")) "Недовольная" else "Обычная"},{points+=10;onPoints(points);mood="Довольная"})
-                        "Химия" -> FormulaLesson("Химия","Формула воды","H₂O","Сколько атомов водорода входит в одну молекулу воды?","2","Индекс 2 после H показывает два атома водорода.",answer,{answer=it},feedback,{feedback=it;mood=if(it.startsWith("Не") || it.startsWith("Пока")) "Недовольная" else "Обычная"},{points+=10;onPoints(points);mood="Довольная"})
-                        "Русский язык" -> FormulaLesson("Русский язык","Проверяемая безударная гласная","Подбери проверочное слово","Вставь пропущенную букву: тр_ва. Напиши букву.","а","Проверочное слово — травы. Под ударением слышим А.",answer,{answer=it},feedback,{feedback=it},{points+=10;onPoints(points);mood="Довольная"})
-                        "История" -> FormulaLesson("История","Причины и последствия","Событие → причины → ход → итоги","Как называется результат исторического события?","итог","Итоги — последствия и результаты события. В истории важно объяснять не только что произошло, но и почему.",answer,{answer=it},feedback,{feedback=it},{points+=10;onPoints(points);mood="Довольная"})
-                        "Биология" -> FormulaLesson("Биология","Клетка","Ядро • мембрана • цитоплазма","Какая структура клетки хранит наследственную информацию?","ядро","В школьной модели клетки ядро содержит основную часть наследственной информации.",answer,{answer=it},feedback,{feedback=it},{points+=10;onPoints(points);mood="Довольная"})
-                        "География" -> FormulaLesson("География","Планета Земля","Экватор делит Землю на полушария","Как называется самая большая параллель Земли?","экватор","Экватор — самая большая параллель, равноудалённая от полюсов.",answer,{answer=it},feedback,{feedback=it},{points+=10;onPoints(points);mood="Довольная"})
-                        else -> FormulaLesson("Английский язык","Глагол to be","am • is • are","Выбери форму: She ___ a student. Напиши слово.","is","С местоимением She используется is.",answer,{answer=it},feedback,{feedback=it},{points+=10;onPoints(points);mood="Довольная"})
-                    }
-                    item { OutlinedButton(onClick={page="Предметы"},modifier=Modifier.fillMaxWidth()){Text("Вернуться к предметам")} }
-                }
-                "Прогресс" -> {
-                    item { SectionTitle("Твой прогресс") }
-                    item { Card(shape=RoundedCornerShape(20.dp)) { Column(Modifier.padding(20.dp)) { Text("$points баллов",fontSize=30.sp,fontWeight=FontWeight.Bold,color=Plum); Text("За правильные ответы в тренировках",color=Ink) } } }
-                    item { Text("Продолжай заниматься понемногу. Повторение помогает закрепить знания.",color=Ink) }
-                }
-                "Настройки" -> {
-                    item { SectionTitle("Характер Сайны") }
-                    item { SeinaSprite(mood,Modifier.size(150.dp).fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally)) }
-                    item { Text("Выбери манеру общения. Персонаж останется Сайной, изменится только поведение.",color=Plum) }
-                    items(listOf("Цундере","Дружелюбная","Строгий преподаватель","Спокойная","Весёлая")) { option ->
-                        Card(modifier=Modifier.fillMaxWidth().clickable { persona=option;onPersona(option) }, colors=CardDefaults.cardColors(containerColor=if(persona==option) Rose else Color.White)) {
-                            Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically) { Text(option,Modifier.weight(1f),fontWeight=FontWeight.SemiBold); if(persona==option) Text("✓",color=Plum) }
+                    item {
+                        Card(colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(24.dp)) {
+                            Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                                Row(verticalAlignment=Alignment.CenterVertically) {
+                                    Box(Modifier.size(42.dp).background(Rose,CircleShape),contentAlignment=Alignment.Center){Text(subjectList.first{it.name==selectedSubject}.mark,color=Plum,fontWeight=FontWeight.Bold)}
+                                    Spacer(Modifier.width(10.dp))
+                                    Column { Text("УРОК 01",fontSize=10.sp,color=Muted,fontWeight=FontWeight.Bold,letterSpacing=1.sp);Text(exercise.title,fontSize=19.sp,fontWeight=FontWeight.Bold,color=Ink) }
+                                }
+                                Divider(color=Paper)
+                                Text("РАЗБЕРЁМ ПРАВИЛО",fontSize=11.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.sp)
+                                Text(exercise.rule,fontSize=14.sp,color=Ink,lineHeight=21.sp)
+                                if(selectedSubject=="Геометрия") TriangleDiagram()
+                                if(selectedSubject=="Алгебра") {
+                                    Box(Modifier.fillMaxWidth().background(Paper,RoundedCornerShape(14.dp)).padding(14.dp),contentAlignment=Alignment.Center) {
+                                        Text("(x² − 25) / (x − 5) = x + 5",fontSize=19.sp,fontWeight=FontWeight.Bold,color=Plum)
+                                    }
+                                }
+                            }
                         }
                     }
-                    item { Button(onClick={page="Главная"},modifier=Modifier.fillMaxWidth()){Text("Готово")} }
+                    item {
+                        Card(colors=CardDefaults.cardColors(containerColor=Color(0xFFF0EAF3)),shape=RoundedCornerShape(22.dp)) {
+                            Column(Modifier.padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                                Text("ТВОЯ ОЧЕРЕДЬ",fontSize=11.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.sp)
+                                Text(exercise.question,fontSize=16.sp,fontWeight=FontWeight.SemiBold,color=Ink,lineHeight=22.sp)
+                                OutlinedTextField(value=answer,onValueChange={answer=it;feedback=""},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Твой ответ")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Text),shape=RoundedCornerShape(14.dp))
+                                Button(onClick={
+                                    if(answer.trim().replace(" ","").replace("°","").equals(exercise.answer,ignoreCase=true)) {
+                                        if(selectedSubject !in completed){points+=10;onSavePoints(points);completed=completed+selectedSubject}
+                                        feedback="Верно! ${exercise.explanation} +10 баллов."
+                                    } else feedback="Пока не совсем. ${exercise.hint}"
+                                },modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp),enabled=answer.isNotBlank()) { Text("Проверить ответ") }
+                                if(feedback.isNotBlank()) Text(feedback,color=if(feedback.startsWith("Верно")) Color(0xFF3F795E) else Plum,fontSize=13.sp,lineHeight=19.sp)
+                            }
+                        }
+                    }
+                }
+                "Чат" -> {
+                    item {
+                        Card(colors=CardDefaults.cardColors(containerColor=Ink),shape=RoundedCornerShape(22.dp)) {
+                            Row(Modifier.fillMaxWidth().padding(14.dp),verticalAlignment=Alignment.CenterVertically) {
+                                SeinaPortrait(if(aiState.busy) "Довольная" else "Обычная",Modifier.size(76.dp))
+                                Column(Modifier.weight(1f)) {
+                                    Text("Сейна",fontWeight=FontWeight.Bold,fontSize=18.sp,color=White)
+                                    Text(if(aiState.ready) "Локальная модель подключена" else "Учебный чат • без модели",fontSize=12.sp,color=Color(0xFFE7DDE8))
+                                    Text(if(aiState.busy) "Думаю…" else if(aiState.ready) "Все сообщения обрабатываются на телефоне" else "Импортируй .litertlm в настройках для ИИ",fontSize=10.sp,color=Color(0xFFD6C5D8))
+                                }
+                            }
+                        }
+                    }
+                    items(chatLines) { line ->
+                        val userLine=line.startsWith("Ты:")
+                        Row(Modifier.fillMaxWidth(),horizontalArrangement=if(userLine) Arrangement.End else Arrangement.Start) {
+                            Surface(color=if(userLine) Plum else White,shape=RoundedCornerShape(18.dp),tonalElevation=1.dp) {
+                                Text(line,Modifier.widthIn(max=300.dp).padding(13.dp),color=if(userLine) White else Ink,fontSize=14.sp,lineHeight=20.sp)
+                            }
+                        }
+                    }
+                    if(aiState.reply.isNotBlank()) item {
+                        Surface(color=White,shape=RoundedCornerShape(18.dp)) { Text("Сейна: ${aiState.reply}",Modifier.fillMaxWidth().padding(13.dp),color=Ink,fontSize=14.sp,lineHeight=20.sp) }
+                    }
+                    aiState.error?.let { error -> item { Text("Ошибка модели: $error",color=Color(0xFFB34358),fontSize=12.sp) } }
+                    item {
+                        OutlinedTextField(value=chatInput,onValueChange={chatInput=it},modifier=Modifier.fillMaxWidth(),label={Text("Спроси о теме или задании")},shape=RoundedCornerShape(16.dp),minLines=2)
+                        Button(onClick={
+                            val q=chatInput.trim()
+                            if(q.isNotBlank()) {
+                                chatLines=chatLines+"Ты: $q"
+                                if(aiState.ready) ai.send("Ты — Сейна, школьный репетитор для ученика 8 класса. Отвечай по-русски, доброжелательно и немного в стиле цундере, но без грубости. Объясняй пошагово, не выдумывай факты. Вопрос ученика: $q")
+                                else chatLines=chatLines+"Сейна: Сейчас работает только учебный режим с заготовленными подсказками. Чтобы включить настоящие ответы ИИ офлайн, импортируй файл модели .litertlm в разделе «Профиль» → «Локальная модель»."
+                                chatInput=""
+                            }
+                        },modifier=Modifier.fillMaxWidth(),enabled=chatInput.isNotBlank() && !aiState.busy,shape=RoundedCornerShape(14.dp)) { Text(if(aiState.busy) "Сейна думает…" else "Отправить") }
+                        if(!aiState.ready) TextButton(onClick={page="Профиль"}) { Text("Подключить локальную модель") }
+                    }
                 }
                 else -> {
-                    item { SectionTitle("Диалог с Сайной") }
-                    item { Row(verticalAlignment=Alignment.CenterVertically) { SeinaSprite(mood,Modifier.size(100.dp)); Column { Text("Сейна",fontWeight=FontWeight.Bold,fontSize=18.sp); Text("Режим: $persona",color=Plum) } } }
-                    items(chat) { line -> Card(colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(16.dp)){Text(line,Modifier.padding(14.dp),color=Ink)} }
                     item {
-                        OutlinedTextField(value=message,onValueChange={message=it},label={Text("Напиши сообщение…")},modifier=Modifier.fillMaxWidth())
-                        Button(onClick={
-                            if(message.isNotBlank()) {
-                                val q=message.trim()
-                                chat=chat+"Ты: $q"+tutorReply(q,persona)
-                                message=""
+                        Card(colors=CardDefaults.cardColors(containerColor=Ink),shape=RoundedCornerShape(24.dp)) {
+                            Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically) {
+                                SeinaPortrait("Смущённая",Modifier.size(100.dp))
+                                Column(Modifier.weight(1f)) { Text("Твой профиль",fontSize=20.sp,fontWeight=FontWeight.Bold,color=White);Text("Занимайся в своём темпе.",fontSize=12.sp,color=Rose);Text("$points баллов • ${completed.size} предметов",fontSize=12.sp,color=Color(0xFFE7CDE2)) }
                             }
-                        },modifier=Modifier.fillMaxWidth()){Text("Отправить")}
+                        }
                     }
+                    item { SectionHeader("Характер Сейны","") }
+                    items(listOf("Цундере","Дружелюбная","Строгий преподаватель","Спокойная","Весёлая")) { option ->
+                        Card(modifier=Modifier.fillMaxWidth().clickable{persona=option;onSavePersona(option)},colors=CardDefaults.cardColors(containerColor=if(persona==option) Rose else White),shape=RoundedCornerShape(16.dp)) {
+                            Row(Modifier.padding(16.dp),verticalAlignment=Alignment.CenterVertically) { Text(option,Modifier.weight(1f),fontWeight=FontWeight.SemiBold,color=Ink);if(persona==option) Text("✓",color=Plum,fontWeight=FontWeight.Bold) }
+                        }
+                    }
+                    item { SectionHeader("Локальная модель","") }
+                    item {
+                        Card(colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(22.dp)) {
+                            Column(Modifier.padding(16.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                                Row(verticalAlignment=Alignment.CenterVertically) {
+                                    Box(Modifier.size(42.dp).background(Rose,CircleShape),contentAlignment=Alignment.Center){Text("AI",fontWeight=FontWeight.Bold,color=Plum)}
+                                    Spacer(Modifier.width(10.dp))
+                                    Column(Modifier.weight(1f)){Text("ИИ прямо на телефоне",fontWeight=FontWeight.Bold,color=Ink);Text(if(aiState.ready) "Модель загружена" else "Модель не подключена",fontSize=12.sp,color=if(aiState.ready) Color(0xFF3F795E) else Muted)}
+                                }
+                                Text("Приложение не скачивает модель само и не отправляет сообщения в интернет. Выбери заранее сохранённый файл .litertlm — он будет скопирован в память приложения.",fontSize=13.sp,color=Muted,lineHeight=19.sp)
+                                Button(onClick={launcher.launch(arrayOf("*/*"))},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp)){Text("Выбрать файл модели .litertlm")}
+                                if(savedModel!=null) Text("Файл: ${File(savedModel).name}",fontSize=11.sp,color=Muted)
+                                if(aiState.loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+                                aiState.error?.let { Text("Не удалось загрузить: $it",fontSize=12.sp,color=Color(0xFFB34358)) }
+                                Text("Для первого запуска нужен совместимый файл LiteRT-LM. Размер может быть от сотен МБ до нескольких ГБ.",fontSize=11.sp,color=Muted)
+                            }
+                        }
+                    }
+                    item { Text("Версия приложения: 0.2 • Работа без аккаунта и без сети",fontSize=11.sp,color=Muted) }
                 }
             }
-            item { Spacer(Modifier.height(16.dp)) }
         }
     }
 }
 
-@Composable private fun AlgebraLesson(answer:String,onAnswer:(String)->Unit,feedback:String,onFeedback:(String)->Unit,onCorrect:()->Unit) {
-    Text("Тема 1 • Сокращение алгебраических дробей",fontWeight=FontWeight.Bold,color=Ink)
-    Card(colors=CardDefaults.cardColors(containerColor=Color.White)) { Column(Modifier.padding(16.dp)) {
-        Text("Правило",fontWeight=FontWeight.Bold,color=Plum)
-        Text("Сначала разложи числитель и знаменатель на множители. Затем сократи только одинаковые множители. Нельзя сокращать отдельные слагаемые!",color=Ink)
-        Spacer(Modifier.height(10.dp)); Text("(x² − 9) / (x − 3)",fontSize=23.sp,fontWeight=FontWeight.Bold,color=Ink)
-        Text("x² − 9 = (x − 3)(x + 3)",color=Plum)
-        Text("Ответ: x + 3, при x ≠ 3",fontWeight=FontWeight.SemiBold,color=Ink)
-    } }
-    Text("Попробуй сам: упрости (x² − 16) / (x − 4), при x ≠ 4",color=Ink)
-    OutlinedTextField(value=answer,onValueChange=onAnswer,label={Text("Ответ")},modifier=Modifier.fillMaxWidth())
-    Button(onClick={
-        if(answer.replace(" ","").lowercase()=="x+4") { onFeedback("Хм… верно! Разность квадратов: (x−4)(x+4). Не думай, что я слишком впечатлена. +10 баллов.");onCorrect() }
-        else onFeedback("Пока нет. Подсказка: x² − 16 = (x − 4)(x + 4). Теперь сократи общий множитель.")
-    },modifier=Modifier.fillMaxWidth()){Text("Проверить ответ")}
-    if(feedback.isNotBlank()) Text(feedback,color=Plum,fontWeight=FontWeight.Medium)
+@Composable private fun SectionHeader(title:String,action:String,onClick:()->Unit={}) {
+    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) { Text(title,Modifier.weight(1f),fontSize=18.sp,fontWeight=FontWeight.Bold,color=Ink);if(action.isNotBlank()) TextButton(onClick=onClick){Text(action,color=Plum)} }
 }
-@Composable private fun GeometryLesson(answer:String,onAnswer:(String)->Unit,feedback:String,onFeedback:(String)->Unit,onCorrect:()->Unit) {
-    Text("Тема 1 • Углы равнобедренного треугольника",fontWeight=FontWeight.Bold,color=Ink)
-    Card(colors=CardDefaults.cardColors(containerColor=Color.White)){Column(Modifier.padding(12.dp)){
-        TriangleDiagram()
-        Text("Если AB = AC, то углы при основании B и C равны. Сумма углов треугольника — 180°.",color=Ink)
-    }}
-    Text("Угол A равен 40°. Найди угол B. Ответ введи числом.",color=Ink)
-    OutlinedTextField(value=answer,onValueChange=onAnswer,label={Text("Градусы")},modifier=Modifier.fillMaxWidth())
-    Button(onClick={
-        if(answer.trim().replace("°","")=="70"){onFeedback("Да, 70°! Сначала 180° − 40° = 140°, затем 140° / 2 = 70°. Неплохо… +10 баллов.");onCorrect()}
-        else onFeedback("Подумай ещё. Два угла при основании равны, вместе они дают 180° − 40°. Раздели остаток пополам.")
-    },modifier=Modifier.fillMaxWidth()){Text("Проверить ответ")}
-    if(feedback.isNotBlank()) Text(feedback,color=Plum,fontWeight=FontWeight.Medium)
+@Composable private fun StatCard(value:String,label:String,modifier:Modifier=Modifier) {
+    Card(modifier,colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(16.dp)) { Column(Modifier.padding(11.dp)) { Text(value,fontSize=14.sp,fontWeight=FontWeight.Bold,color=Plum);Text(label,fontSize=10.sp,color=Muted) } }
 }
-@Composable private fun FormulaLesson(subject:String,title:String,formula:String,question:String,expected:String,explanation:String,answer:String,onAnswer:(String)->Unit,feedback:String,onFeedback:(String)->Unit,onCorrect:()->Unit) {
-    Text("$subject • $title",fontWeight=FontWeight.Bold,color=Ink)
-    Card(colors=CardDefaults.cardColors(containerColor=Color.White)){Column(Modifier.padding(16.dp)){Text(formula,fontSize=24.sp,fontWeight=FontWeight.Bold,color=Plum);Text(question,color=Ink);Text("Подумай и запиши короткий ответ.",color=Plum,fontSize=12.sp)}}
-    OutlinedTextField(value=answer,onValueChange=onAnswer,label={Text("Твой ответ")},modifier=Modifier.fillMaxWidth())
-    Button(onClick={
-        if(answer.trim().equals(expected,ignoreCase=true)){onFeedback("Правильно! $explanation +10 баллов.");onCorrect()}
-        else onFeedback("Не совсем. $explanation Попробуй ещё раз.")
-    },modifier=Modifier.fillMaxWidth()){Text("Проверить")}
-    if(feedback.isNotBlank()) Text(feedback,color=Plum,fontWeight=FontWeight.Medium)
+@Composable private fun ActionTile(title:String,desc:String,mark:String,modifier:Modifier=Modifier,onClick:()->Unit) {
+    Card(modifier.clickable(onClick=onClick),colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(20.dp)) { Column(Modifier.padding(15.dp)) { Text(mark,fontSize=22.sp,color=Plum);Spacer(Modifier.height(8.dp));Text(title,fontWeight=FontWeight.Bold,color=Ink);Text(desc,fontSize=11.sp,color=Muted) } }
 }
-
-@Composable private fun SeinaSprite(mood:String,modifier:Modifier=Modifier) {
+@Composable private fun SubjectTile(subject:Subject,compact:Boolean=false,onClick:()->Unit) {
+    Card(modifier=Modifier.fillMaxWidth().clickable(onClick=onClick),colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(19.dp)) {
+        Row(Modifier.padding(if(compact) 13.dp else 15.dp),verticalAlignment=Alignment.CenterVertically) {
+            Box(Modifier.size(if(compact) 43.dp else 48.dp).background(subject.color,CircleShape),contentAlignment=Alignment.Center){Text(subject.mark,fontSize=20.sp,color=Plum,fontWeight=FontWeight.Bold)}
+            Spacer(Modifier.width(13.dp))
+            Column(Modifier.weight(1f)){Text(subject.name,fontSize=15.sp,fontWeight=FontWeight.Bold,color=Ink);Text(subject.subtitle,fontSize=11.sp,color=Muted)}
+            Text("›",fontSize=26.sp,color=Plum)
+        }
+    }
+}
+@Composable private fun SeinaPortrait(mood:String,modifier:Modifier=Modifier) {
     Canvas(modifier) {
-        val w=size.width; val h=size.height
-        // Original simplified vector sprite: pale hair, twin black ribbons, dark outfit and expressive face.
-        drawOval(Color(0xFFE9E1E8),Offset(w*.12f,h*.08f),Size(w*.76f,h*.78f))
-        drawRoundRect(Color(0xFF29242E),Offset(w*.23f,h*.62f),Size(w*.54f,h*.37f),cornerRadius=androidx.compose.ui.geometry.CornerRadius(w*.12f))
-        drawOval(Color(0xFFFFE8E8),Offset(w*.25f,h*.19f),Size(w*.50f,h*.48f))
-        // bangs
-        val bangs=Path().apply{moveTo(w*.25f,h*.32f);quadraticTo(w*.35f,h*.03f,w*.55f,h*.18f);quadraticTo(w*.72f,h*.12f,w*.77f,h*.34f);quadraticTo(w*.58f,h*.28f,w*.48f,h*.43f);quadraticTo(w*.40f,h*.29f,w*.25f,h*.32f);close()}
-        drawPath(bangs,Color(0xFFF5EDF3))
-        // ribbons
-        drawLine(Color(0xFF24212A),Offset(w*.22f,h*.22f),Offset(w*.04f,h*.12f),w*.12f,cap=StrokeCap.Round)
-        drawLine(Color(0xFF24212A),Offset(w*.78f,h*.22f),Offset(w*.96f,h*.12f),w*.12f,cap=StrokeCap.Round)
-        val eye=if(mood=="Довольная") Color(0xFF668477) else Color(0xFF536F6A)
-        drawOval(eye,Offset(w*.34f,h*.43f),Size(w*.11f,h*.035f));drawOval(eye,Offset(w*.57f,h*.43f),Size(w*.11f,h*.035f))
-        when(mood) {
-            "Недовольная" -> { drawLine(Ink,Offset(w*.33f,h*.39f),Offset(w*.45f,h*.37f),w*.018f);drawLine(Ink,Offset(w*.55f,h*.37f),Offset(w*.67f,h*.39f),w*.018f);drawLine(Ink,Offset(w*.45f,h*.55f),Offset(w*.57f,h*.55f),w*.018f) }
-            "Смущённая" -> { drawCircle(Color(0xFFE9A2A9),w*.045f,Offset(w*.31f,h*.52f));drawCircle(Color(0xFFE9A2A9),w*.045f,Offset(w*.69f,h*.52f));drawOval(Ink,Offset(w*.47f,h*.53f),Size(w*.06f,h*.045f)) }
-            "Довольная" -> { drawArc(Ink,190f,160f,false,Offset(w*.43f,h*.48f),Size(w*.15f,h*.10f),style=androidx.compose.ui.graphics.drawscope.Stroke(w*.018f)) }
-            else -> drawLine(Ink,Offset(w*.46f,h*.54f),Offset(w*.54f,h*.54f),w*.018f)
-        }
+        val w=size.width;val h=size.height
+        drawOval(Color(0xFFE8E1EA),Offset(w*.10f,h*.05f),Size(w*.80f,h*.88f))
+        drawRoundRect(Color(0xFF302A38),Offset(w*.18f,h*.68f),Size(w*.64f,h*.38f),androidx.compose.ui.geometry.CornerRadius(w*.15f))
+        drawOval(Color(0xFFFFE9E9),Offset(w*.25f,h*.22f),Size(w*.50f,h*.48f))
+        val hair=Path().apply { moveTo(w*.22f,h*.38f);quadraticTo(w*.22f,h*.02f,w*.52f,h*.12f);quadraticTo(w*.82f,h*.06f,w*.80f,h*.39f);quadraticTo(w*.65f,h*.30f,w*.51f,h*.45f);quadraticTo(w*.39f,h*.32f,w*.22f,h*.38f);close() }
+        drawPath(hair,Color(0xFFF7F1F7))
+        drawLine(Color(0xFF26222C),Offset(w*.25f,h*.20f),Offset(w*.06f,h*.10f),w*.11f,cap=StrokeCap.Round)
+        drawLine(Color(0xFF26222C),Offset(w*.75f,h*.20f),Offset(w*.94f,h*.10f),w*.11f,cap=StrokeCap.Round)
+        val eye=Color(0xFF58766D)
+        drawOval(eye,Offset(w*.34f,h*.47f),Size(w*.10f,h*.035f));drawOval(eye,Offset(w*.57f,h*.47f),Size(w*.10f,h*.035f))
+        if(mood=="Смущённая") { drawCircle(Color(0xFFEBA6AE),w*.045f,Offset(w*.31f,h*.56f));drawCircle(Color(0xFFEBA6AE),w*.045f,Offset(w*.69f,h*.56f)) }
+        drawLine(Ink,Offset(w*.46f,h*.59f),Offset(w*.54f,h*.59f),w*.018f)
     }
 }
-
 @Composable private fun TriangleDiagram() {
-    Canvas(Modifier.fillMaxWidth().height(205.dp).background(Color(0xFFFCFAFC),RoundedCornerShape(16.dp)).padding(12.dp)) {
-        val a=Offset(size.width*.5f,size.height*.12f); val b=Offset(size.width*.17f,size.height*.86f); val c=Offset(size.width*.83f,size.height*.86f)
-        drawLine(Plum,a,b,5f);drawLine(Plum,a,c,5f);drawLine(Plum,b,c,5f)
-        drawCircle(Color(0xFFB36C91),7f,a);drawCircle(Color(0xFFB36C91),7f,b);drawCircle(Color(0xFFB36C91),7f,c)
+    Canvas(Modifier.fillMaxWidth().height(170.dp).background(Paper,RoundedCornerShape(16.dp)).padding(12.dp)) {
+        val a=Offset(size.width*.5f,size.height*.12f);val b=Offset(size.width*.17f,size.height*.86f);val c=Offset(size.width*.83f,size.height*.86f)
+        drawLine(Plum,a,b,4f);drawLine(Plum,a,c,4f);drawLine(Plum,b,c,4f)
+        drawLine(Color(0xFFB28AAE),Offset(size.width*.31f,size.height*.48f),Offset(size.width*.69f,size.height*.48f),2f)
         drawContext.canvas.nativeCanvas.apply {
-            val p=android.graphics.Paint().apply{color=android.graphics.Color.DKGRAY;textSize=34f;isAntiAlias=true}
-            drawText("A",a.x+8,a.y,p);drawText("B",b.x-25,b.y+30,p);drawText("C",c.x+8,c.y+30,p)
-            p.color=android.graphics.Color.rgb(114,86,111);p.textSize=28f
-            drawText("40°",a.x-18,a.y+55,p);drawText("?",b.x+10,b.y-8,p)
+            val p=android.graphics.Paint().apply{color=android.graphics.Color.DKGRAY;textSize=32f;isAntiAlias=true}
+            drawText("A",a.x+7,a.y,p);drawText("B",b.x-26,b.y+28,p);drawText("C",c.x+7,c.y+28,p)
+            p.color=android.graphics.Color.rgb(118,85,111);p.textSize=25f
+            drawText("40°",a.x-18,a.y+48,p);drawText("?",b.x+10,b.y-8,p)
         }
     }
 }
-
-@Composable private fun SectionTitle(s:String){Text(s,fontSize=23.sp,fontWeight=FontWeight.Bold,color=Ink)}
-@Composable private fun SubjectCard(title:String,desc:String,mark:String,click:()->Unit){
-    Card(onClick=click,colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(18.dp)){
-        Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically){
-            Box(Modifier.size(44.dp).background(Rose,CircleShape),contentAlignment=Alignment.Center){Text(mark,color=Plum,fontSize=21.sp,fontWeight=FontWeight.Bold)}
-            Spacer(Modifier.width(13.dp));Column(Modifier.weight(1f)){Text(title,fontWeight=FontWeight.Bold,fontSize=16.sp,color=Ink);Text(desc,color=Plum,fontSize=12.sp)}
-            Text("›",color=Plum,fontSize=27.sp)
-        }
-    }
-}
-private fun tutorReply(q:String,persona:String):String {
-    val lower=q.lowercase()
-    val body=when {
-        "дроб" in lower -> "Алгебраические дроби упрощают так: разложи числитель и знаменатель на множители, найди общий множитель и сократи его. Слагаемые сокращать нельзя."
-        "геометр" in lower || "угол" in lower -> "В геометрии сначала выпиши дано и что нужно доказать или найти. Затем отметь равные стороны и углы на чертеже и выбери подходящую теорему."
-        "физ" in lower -> "В физике начни с «Дано», переведи величины в СИ, запиши формулу, подставь числа и укажи единицы измерения."
-        "хими" in lower -> "В химии сначала определи символы элементов и индексы в формуле. Индекс показывает число атомов данного элемента."
-        else -> "Я пока использую встроенные учебные подсказки, а не полноценную языковую модель. Скажи, какой предмет и параграф разбираем, и я помогу по шагам."
-    }
-    return when(persona) {
-        "Дружелюбная" -> "Сейна: Давай разберёмся! $body"
-        "Строгий преподаватель" -> "Сейна: Внимательно. $body Теперь попробуй объяснить правило своими словами."
-        "Спокойная" -> "Сейна: Хорошо, начнём спокойно. $body"
-        "Весёлая" -> "Сейна: О, интересный вопрос! $body"
-        else -> "Сейна: Ч-что? Ладно, объясню. $body И не думай, что я буду решать всё за тебя!"
-    }
+private suspend fun withContextMain(block:()->Unit) {
+    kotlinx.coroutines.withContext(Dispatchers.Main) { block() }
 }
