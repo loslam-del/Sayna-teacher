@@ -112,6 +112,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,onSa
     var chatInput by remember { mutableStateOf("") }
     var chatLines by remember { mutableStateOf(listOf("Сейна: Привет. Выбери тему или задай вопрос — разберём всё по шагам.")) }
     val aiState by ai.state.collectAsStateWithLifecycle()
+    LaunchedEffect(savedModel) { if(savedModel != null && File(savedModel).exists()) ai.load(savedModel) }
     val scope= rememberCoroutineScope()
     val context= androidx.compose.ui.platform.LocalContext.current
     val launcher= rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri:Uri? ->
