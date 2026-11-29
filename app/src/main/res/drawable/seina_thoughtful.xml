@@ -15,9 +15,13 @@
     <path android:fillColor="#697D75" android:pathData="M152,144 C159,136 169,136 177,143 C171,160 157,158 152,144 Z"/>
     <path android:fillColor="#FFFFFF" android:pathData="M87,143 C91,140 96,141 98,145 C95,149 90,149 87,143 Z"/>
     <path android:fillColor="#FFFFFF" android:pathData="M159,143 C163,140 168,141 170,145 C167,149 162,149 159,143 Z"/>
-    <path android:strokeColor="#34333D" android:strokeWidth="3" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M82 151 Q91 144 100 151;M155 151 Q164 144 173 151;<path d="M78 132 Q91 126 103 134 M153 134 Q165 126 178 132" />;M126,157 L123,174"/>
+    <path android:strokeColor="#34333D" android:strokeWidth="3" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M82 151 Q91 144 100 151"/>
+    <path android:strokeColor="#34333D" android:strokeWidth="3" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M155 151 Q164 144 173 151"/>
+    <path android:strokeColor="#34333D" android:strokeWidth="3" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M78 132 Q91 126 103 134"/>
+    <path android:strokeColor="#34333D" android:strokeWidth="3" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M153 134 Q165 126 178 132"/>
+    <path android:strokeColor="#B88A85" android:strokeWidth="2.5" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M126 157 L123 174"/>
+    
     <path android:strokeColor="#B86F78" android:strokeWidth="3.5" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M116 198 Q128 191 140 198"/>
-    <path android:strokeColor="#E9A5A9" android:strokeWidth="4" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData=""/>
     <path android:fillColor="#252630" android:pathData="M64,107 C84,91 103,83 127,83 C155,83 176,94 193,113 L185,128 C167,112 150,105 128,105 C105,105 84,114 70,131 Z"/>
     <path android:fillColor="#E7E7EE" android:pathData="M93,230 L163,230 L181,286 L75,286 Z"/>
     <path android:fillColor="#282934" android:pathData="M75,286 L181,286 L194,320 L62,320 Z"/>
