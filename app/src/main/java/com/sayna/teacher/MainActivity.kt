@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
         val prefs = getSharedPreferences("sayna_progress", MODE_PRIVATE)
         setContent {
             MaterialTheme(colorScheme = lightColorScheme(primary = Plum, background = Paper, surface = Color.White)) {
-                SaynaApp(prefs.getInt("points", 0), { prefs.edit().putInt("points", it).apply() },
+                SeinaApp(prefs.getInt("points", 0), { prefs.edit().putInt("points", it).apply() },
                     prefs.getString("persona", "Цундере") ?: "Цундере",
                     { prefs.edit().putString("persona", it).apply() })
             }
@@ -57,7 +57,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-private fun SaynaApp(savedPoints: Int, onPoints: (Int) -> Unit, savedPersona: String, onPersona: (String) -> Unit) {
+private fun SeinaApp(savedPoints: Int, onPoints: (Int) -> Unit, savedPersona: String, onPersona: (String) -> Unit) {
     var page by remember { mutableStateOf("Главная") }
     var points by remember { mutableIntStateOf(savedPoints) }
     var subject by remember { mutableStateOf("Алгебра") }
@@ -85,12 +85,12 @@ private fun SaynaApp(savedPoints: Int, onPoints: (Int) -> Unit, savedPersona: St
                     item {
                         Card(colors = CardDefaults.cardColors(containerColor = Ink), shape = RoundedCornerShape(24.dp)) {
                             Row(Modifier.fillMaxWidth().padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
-                                SaynaSprite(mood, Modifier.size(118.dp))
+                                SeinaSprite(mood, Modifier.size(118.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text("Ну наконец-то!", color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
                                     Spacer(Modifier.height(6.dp))
                                     Text("Выбирай предмет. Сегодня мы точно разберёмся с тем, что не получается.", color = Rose, fontSize = 13.sp)
-                                    Text("✦ Сайна • $persona", color = Color(0xFFE6CBE1), fontSize = 11.sp)
+                                    Text("✦ Сейна • $persona", color = Color(0xFFE6CBE1), fontSize = 11.sp)
                                 }
                             }
                         }
@@ -134,7 +134,7 @@ private fun SaynaApp(savedPoints: Int, onPoints: (Int) -> Unit, savedPersona: St
                 }
                 "Настройки" -> {
                     item { SectionTitle("Характер Сайны") }
-                    item { SaynaSprite(mood,Modifier.size(150.dp).fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally)) }
+                    item { SeinaSprite(mood,Modifier.size(150.dp).fillMaxWidth().wrapContentWidth(Alignment.CenterHorizontally)) }
                     item { Text("Выбери манеру общения. Персонаж останется Сайной, изменится только поведение.",color=Plum) }
                     items(listOf("Цундере","Дружелюбная","Строгий преподаватель","Спокойная","Весёлая")) { option ->
                         Card(modifier=Modifier.fillMaxWidth().clickable { persona=option;onPersona(option) }, colors=CardDefaults.cardColors(containerColor=if(persona==option) Rose else Color.White)) {
@@ -145,7 +145,7 @@ private fun SaynaApp(savedPoints: Int, onPoints: (Int) -> Unit, savedPersona: St
                 }
                 else -> {
                     item { SectionTitle("Диалог с Сайной") }
-                    item { Row(verticalAlignment=Alignment.CenterVertically) { SaynaSprite(mood,Modifier.size(100.dp)); Column { Text("Сайна",fontWeight=FontWeight.Bold,fontSize=18.sp); Text("Режим: $persona",color=Plum) } } }
+                    item { Row(verticalAlignment=Alignment.CenterVertically) { SeinaSprite(mood,Modifier.size(100.dp)); Column { Text("Сейна",fontWeight=FontWeight.Bold,fontSize=18.sp); Text("Режим: $persona",color=Plum) } } }
                     items(chat) { line -> Card(colors=CardDefaults.cardColors(containerColor=Color.White),shape=RoundedCornerShape(16.dp)){Text(line,Modifier.padding(14.dp),color=Ink)} }
                     item {
                         OutlinedTextField(value=message,onValueChange={message=it},label={Text("Напиши сообщение…")},modifier=Modifier.fillMaxWidth())
@@ -206,7 +206,7 @@ private fun SaynaApp(savedPoints: Int, onPoints: (Int) -> Unit, savedPersona: St
     if(feedback.isNotBlank()) Text(feedback,color=Plum,fontWeight=FontWeight.Medium)
 }
 
-@Composable private fun SaynaSprite(mood:String,modifier:Modifier=Modifier) {
+@Composable private fun SeinaSprite(mood:String,modifier:Modifier=Modifier) {
     Canvas(modifier) {
         val w=size.width; val h=size.height
         // Original simplified vector sprite: pale hair, twin black ribbons, dark outfit and expressive face.
@@ -264,10 +264,10 @@ private fun tutorReply(q:String,persona:String):String {
         else -> "Я пока использую встроенные учебные подсказки, а не полноценную языковую модель. Скажи, какой предмет и параграф разбираем, и я помогу по шагам."
     }
     return when(persona) {
-        "Дружелюбная" -> "Сайна: Давай разберёмся! $body"
-        "Строгий преподаватель" -> "Сайна: Внимательно. $body Теперь попробуй объяснить правило своими словами."
-        "Спокойная" -> "Сайна: Хорошо, начнём спокойно. $body"
-        "Весёлая" -> "Сайна: О, интересный вопрос! $body"
-        else -> "Сайна: Ч-что? Ладно, объясню. $body И не думай, что я буду решать всё за тебя!"
+        "Дружелюбная" -> "Сейна: Давай разберёмся! $body"
+        "Строгий преподаватель" -> "Сейна: Внимательно. $body Теперь попробуй объяснить правило своими словами."
+        "Спокойная" -> "Сейна: Хорошо, начнём спокойно. $body"
+        "Весёлая" -> "Сейна: О, интересный вопрос! $body"
+        else -> "Сейна: Ч-что? Ладно, объясню. $body И не думай, что я буду решать всё за тебя!"
     }
 }
