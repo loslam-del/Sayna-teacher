@@ -81,9 +81,11 @@ class MainActivity : ComponentActivity() {
                     savedPoints=prefs.getInt("points",0),
                     savedPersona=prefs.getString("persona","Цундере") ?: "Цундере",
                     savedModel=prefs.getString("model_path",null),
+                    savedCompleted=prefs.getString("completed","") ?: "",
                     onSavePoints={prefs.edit().putInt("points",it).apply()},
                     onSavePersona={prefs.edit().putString("persona",it).apply()},
                     onSaveModel={prefs.edit().putString("model_path",it).apply()},
+                    onSaveCompleted={prefs.edit().putString("completed",it.joinToString("|")).apply()},
                     ai=vm
                 )
             }
@@ -101,14 +103,14 @@ private fun SeinaTheme(content:@Composable ()->Unit) {
 }
 
 @Composable
-private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,onSavePoints:(Int)->Unit,onSavePersona:(String)->Unit,onSaveModel:(String)->Unit,ai:LocalAiViewModel) {
+private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,savedCompleted:String,onSavePoints:(Int)->Unit,onSavePersona:(String)->Unit,onSaveModel:(String)->Unit,onSaveCompleted:(Set<String>)->Unit,ai:LocalAiViewModel) {
     var page by remember { mutableStateOf("Главная") }
     var selectedSubject by remember { mutableStateOf("Алгебра") }
     var persona by remember { mutableStateOf(savedPersona) }
     var points by remember { mutableIntStateOf(savedPoints) }
     var answer by remember { mutableStateOf("") }
     var feedback by remember { mutableStateOf("") }
-    var completed by remember { mutableStateOf(setOf<String>()) }
+    var completed by remember { mutableStateOf(savedCompleted.split("|").filter { it.isNotBlank() }.toSet()) }
     var chatInput by remember { mutableStateOf("") }
     var chatLines by remember { mutableStateOf(listOf("Сейна: Привет. Выбери тему или задай вопрос — разберём всё по шагам.")) }
     val aiState by ai.state.collectAsStateWithLifecycle()
@@ -184,8 +186,8 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,onSa
                         StatCard(if(aiState.ready) "ОНЛАЙН" else "OFFLINE","локальный ИИ",Modifier.weight(1f))
                     } }
                     item { SectionHeader("Продолжить обучение","Все предметы") { page="Предметы" } }
-                    item { SubjectTile(subjectList[0],true) { selectedSubject="Алгебра";answer="";feedback="";page="Практика" } }
-                    item { SubjectTile(subjectList[1],true) { selectedSubject="Геометрия";answer="";feedback="";page="Практика" } }
+                    item { SubjectTile(subjectList[0],compact=true,done=subjectList[0].name in completed) { selectedSubject="Алгебра";answer="";feedback="";page="Практика" } }
+                    item { SubjectTile(subjectList[1],compact=true,done=subjectList[1].name in completed) { selectedSubject="Геометрия";answer="";feedback="";page="Практика" } }
                     item { SectionHeader("Быстрый старт","") }
                     item {
                         Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
@@ -204,9 +206,9 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,onSa
                     }
                 }
                 "Предметы" -> {
-                    item { Text("Учебные направления",color=Muted,fontSize=13.sp) }
+                    item { Text("Учебные направления • ${completed.size} из 9 отмечено",color=Muted,fontSize=13.sp) }
                     items(subjectList) { subject ->
-                        SubjectTile(subject) { selectedSubject=subject.name;answer="";feedback="";page="Практика" }
+                        SubjectTile(subject,done=subject.name in completed) { selectedSubject=subject.name;answer="";feedback="";page="Практика" }
                     }
                 }
                 "Практика" -> {
@@ -253,7 +255,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,onSa
                                 OutlinedTextField(value=answer,onValueChange={answer=it;feedback=""},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Твой ответ")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Text),shape=RoundedCornerShape(14.dp))
                                 Button(onClick={
                                     if(answer.trim().replace(" ","").replace("°","").equals(exercise.answer,ignoreCase=true)) {
-                                        if(selectedSubject !in completed){points+=10;onSavePoints(points);completed=completed+selectedSubject}
+                                        if(selectedSubject !in completed){points+=10;onSavePoints(points);completed=completed+selectedSubject;onSaveCompleted(completed+selectedSubject)}
                                         feedback="Верно! ${exercise.explanation} +10 баллов."
                                     } else feedback="Пока не совсем. ${exercise.hint}"
                                 },modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(14.dp),enabled=answer.isNotBlank()) { Text("Проверить ответ") }
@@ -350,13 +352,13 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,onSa
 @Composable private fun ActionTile(title:String,desc:String,mark:String,modifier:Modifier=Modifier,onClick:()->Unit) {
     Card(modifier.clickable(onClick=onClick),colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(20.dp)) { Column(Modifier.padding(15.dp)) { Text(mark,fontSize=22.sp,color=Plum);Spacer(Modifier.height(8.dp));Text(title,fontWeight=FontWeight.Bold,color=Ink);Text(desc,fontSize=11.sp,color=Muted) } }
 }
-@Composable private fun SubjectTile(subject:Subject,compact:Boolean=false,onClick:()->Unit) {
+@Composable private fun SubjectTile(subject:Subject,compact:Boolean=false,done:Boolean=false,onClick:()->Unit) {
     Card(modifier=Modifier.fillMaxWidth().clickable(onClick=onClick),colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(19.dp)) {
         Row(Modifier.padding(if(compact) 13.dp else 15.dp),verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.size(if(compact) 43.dp else 48.dp).background(subject.color,CircleShape),contentAlignment=Alignment.Center){Text(subject.mark,fontSize=20.sp,color=Plum,fontWeight=FontWeight.Bold)}
             Spacer(Modifier.width(13.dp))
             Column(Modifier.weight(1f)){Text(subject.name,fontSize=15.sp,fontWeight=FontWeight.Bold,color=Ink);Text(subject.subtitle,fontSize=11.sp,color=Muted)}
-            Text("›",fontSize=26.sp,color=Plum)
+            Column(horizontalAlignment=Alignment.End) { if(done) Text("✓ Пройдено",fontSize=10.sp,color=Color(0xFF3F795E),fontWeight=FontWeight.Bold); Text("›",fontSize=26.sp,color=Plum) }
         }
     }
 }
