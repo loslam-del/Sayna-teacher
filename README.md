@@ -1,39 +1,29 @@
-# Сейна — личный репетитор — Android
+# Сейна — личный репетитор для Android
 
-Offline-first Android study companion featuring Seina, a tsundere-style tutor.
+Приложение на Kotlin + Jetpack Compose. Интерфейс рассчитан на телефон: нижняя навигация, карточки предметов, урок с правилом и заданием, чат и настройки.
 
-## Current starter features
-- Jetpack Compose interface with Home, Subjects, Practice, Progress and Chat sections.
-- Algebra practice: fractions, simplification and step-by-step feedback.
-- Geometry practice: visual angle/triangle diagrams drawn with Canvas.
-- Local progress persistence with SharedPreferences.
-- Offline scripted tutor responses (this is not yet a local language model).
+## Уже реализовано
+- Главная с быстрым переходом к занятиям и прогрессом.
+- Каталог из 9 предметов: алгебра, геометрия, физика, химия, русский язык, история, биология, география и английский.
+- Практические задания с проверкой ответа и объяснением.
+- Сохранение баллов и характера Сейны.
+- Выбор стиля общения: цундере, дружелюбный, строгий, спокойный или весёлый.
+- Импорт локальной модели `.litertlm` через системный выбор файла.
+- Подключение LiteRT-LM на CPU; после импорта модель загружается с диска телефона, чат сохраняет контекст диалога в рамках текущей сессии.
+- Приложение не запрашивает разрешение на интернет и не скачивает модель само.
 
-## Build
-Open this project in Android Studio (Giraffe or newer), install Android SDK 35, then run the app.
-Or use the included GitHub Actions workflow to build a debug APK.
+## Локальный ИИ
+Используется LiteRT-LM Kotlin API:
+`com.google.ai.edge.litertlm:litertlm-android:0.18.0`.
 
-## Next milestones
-1. Add exact textbook editions and chapter-indexed lesson content.
-2. Integrate a compatible on-device language model after testing the exact OPPO model/RAM.
-3. Replace placeholder character art with approved transparent sprite sheets based on the supplied character reference.
-4. Add more subjects, lessons, accessibility and tests.
+Нужен совместимый файл модели в формате `.litertlm`. Для первого запуска выбери его в разделе «Профиль» → «Локальная модель». Файл копируется в закрытую папку приложения. Инициализация и генерация выполняются в отдельном однопоточном исполнителе, чтобы не блокировать интерфейс.
 
-No network permission is requested in this initial offline prototype.
+Модель не входит в APK: её размер может составлять от сотен мегабайт до нескольких гигабайт. Само приложение остаётся офлайн; файл модели нужно заранее получить отдельно и выбрать на устройстве. Совместимость и скорость зависят от модели и чипсета телефона.
 
+## Сборка
+Открой проект в Android Studio с Android SDK 35 и JDK 17 либо запусти GitHub Actions workflow **Build Android APK**. Артефакт сборки публикуется как `sayna-teacher-debug`.
 
-## Character
-The in-app tutor is named Сейна. Her default personality is tsundere; the app includes selectable communication styles.
-
-
-## Local AI direction (offline)
-
-The Android app is being prepared for Google's **LiteRT-LM Kotlin API** (not the older MediaPipe LLM Inference API, which Google now marks maintenance-only).
-
-- Runtime dependency: `com.google.ai.edge.litertlm:litertlm-android:0.18.0`.
-- Initial model target: **Gemma 3 1B IT**, in Google's LiteRT-LM `.litertlm` format.
-- The model is a separate on-device file (hundreds of MB to a few GB depending on packaging/quantization), not embedded in the APK. The app must offer an explicit local file import and keep all prompts and lesson data on-device.
-- 8 GB RAM is a reasonable starting point for testing a 1B-class model, but speed and memory use depend on the exact OPPO chipset and available RAM. We must benchmark on the actual phone before promising performance.
-- The current chat still uses built-in fallback replies. Adding the dependency alone does **not** mean model inference is already connected.
-
-Google's current Kotlin guide: https://developers.google.com/edge/litert-lm/android
+## Важно
+- Встроенные учебные примеры — стартовая база, а не полный перенос конкретных учебников. Для точного соответствия учебникам нужны сами файлы/ссылки и последовательная проработка глав.
+- Рисунок Сейны пока векторный placeholder, а не финальный спрайт по референсу.
+- Сборка должна быть подтверждена GitHub Actions; успешность не заявляется до завершения workflow.
