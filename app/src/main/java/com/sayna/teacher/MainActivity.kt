@@ -169,10 +169,12 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
             verticalArrangement=Arrangement.spacedBy(20.dp)
         ) {
             if(page!="Практика") item {
-                Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
-                    Text("SAYNA TEACHER",fontSize=11.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=2.sp)
-                    Text(when(page){"Главная"->"Привет!";"Предметы"->"Предметы";"Чат"->"Сейна";else->"Профиль"},fontSize=30.sp,fontWeight=FontWeight.Bold,color=Ink)
-                    Text(when(page){"Главная"->"Продолжим учиться в своём темпе";"Предметы"->"Выбери предмет для занятия";"Чат"->"Задай вопрос и разберём его вместе";else->"Настрой помощника под себя"},fontSize=14.sp,color=Muted)
+                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
+                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                        Text("SEINA  /  STUDY SPACE",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.8.sp)
+                        Text(when(page){"Главная"->"Твой учебный день";"Предметы"->"Выбери маршрут";"Чат"->"Диалог с Сейной";else->"Настройки"},fontSize=25.sp,fontWeight=FontWeight.ExtraBold,color=Ink)
+                    }
+                    Surface(color=White,shape=RoundedCornerShape(14.dp)) { Text("$points XP",Modifier.padding(horizontal=12.dp,vertical=9.dp),fontSize=12.sp,fontWeight=FontWeight.Bold,color=Plum) }
                 }
             }
             when(page) {
@@ -278,129 +280,62 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                 }
                 "Практика" -> {
                     item {
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            TextButton(onClick={page="Предметы"}) { Text("‹  НАЗАД",color=Plum,fontWeight=FontWeight.Bold) }
+                            Spacer(Modifier.weight(1f))
+                            Text("+10 XP",fontSize=12.sp,fontWeight=FontWeight.Bold,color=Plum)
+                        }
+                        Text(selectedSubject.uppercase(),fontSize=11.sp,fontWeight=FontWeight.Bold,color=Muted,letterSpacing=2.sp)
+                        Text(exercise.title,fontSize=27.sp,fontWeight=FontWeight.ExtraBold,color=Ink,lineHeight=32.sp)
+                        Row(horizontalArrangement=Arrangement.spacedBy(6.dp),verticalAlignment=Alignment.CenterVertically) {
+                            repeat(5) { i -> Box(Modifier.weight(1f).height(5.dp).background(if(i<2) Plum else Color(0xFFE4E1EC),RoundedCornerShape(8.dp))) }
+                        }
+                        Text("УРОК  01     •     ОБЪЯСНЕНИЕ И ПРАКТИКА",fontSize=10.sp,color=Muted,fontWeight=FontWeight.SemiBold,letterSpacing=1.sp)
+                    }
+                    item {
                         Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                            IconButton(onClick={page="Предметы"}) { Icon(Icons.Default.Home,contentDescription="Назад",tint=Ink) }
-                            Column(Modifier.weight(1f)) {
-                                Text("УРОК • ШАГ 1 ИЗ 2",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.5.sp)
-                                Text(selectedSubject,fontSize=22.sp,fontWeight=FontWeight.Bold,color=Ink)
-                            }
-                            Surface(color=White,shape=RoundedCornerShape(14.dp)) { Text("+10 XP",Modifier.padding(horizontal=10.dp,vertical=8.dp),fontSize=11.sp,fontWeight=FontWeight.Bold,color=Plum) }
-                        }
-                    }
-                    item {
-                        Row(Modifier.fillMaxWidth().height(174.dp),verticalAlignment=Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
-                                Text("СЕЙНА • ТВОЙ РЕПЕТИТОР",fontSize=10.sp,color=Plum,fontWeight=FontWeight.Bold,letterSpacing=1.sp)
-                                Text("Давай разберёмся\nв этом вместе.",fontSize=20.sp,color=Ink,fontWeight=FontWeight.Bold,lineHeight=25.sp)
-                                Text("Сначала объяснение, затем практика.",fontSize=12.sp,color=Muted)
-                            }
-                            Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.width(138.dp).fillMaxHeight(),contentScale=ContentScale.Fit)
-                        }
-                    }
-                    item {
-                        Column(verticalArrangement=Arrangement.spacedBy(9.dp)) {
-                            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                                Text("Предмет",Modifier.weight(1f),fontSize=15.sp,fontWeight=FontWeight.Bold,color=Ink)
-                                Text("Сменить",fontSize=12.sp,color=Plum,fontWeight=FontWeight.SemiBold)
-                            }
-                            var expanded by remember { mutableStateOf(false) }
-                            Box {
-                                OutlinedButton(onClick={expanded=true},modifier=Modifier.fillMaxWidth(),shape=RoundedCornerShape(15.dp),contentPadding=PaddingValues(horizontal=14.dp,vertical=12.dp)) {
-                                    Text(selectedSubject,Modifier.weight(1f),textAlign=androidx.compose.ui.text.style.TextAlign.Start,color=Ink)
-                                    Text("⌄",color=Plum,fontSize=18.sp)
-                                }
-                                DropdownMenu(expanded=expanded,onDismissRequest={expanded=false}) {
-                                    subjectList.forEach { s -> DropdownMenuItem(text={Text(s.name)},onClick={selectedSubject=s.name;answer="";feedback="";expanded=false}) }
-                                }
+                            Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.width(112.dp).height(142.dp),contentScale=ContentScale.Fit)
+                            Column(Modifier.weight(1f).padding(start=12.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
+                                Text("СЕЙНА",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.5.sp)
+                                Text("Сначала поймём принцип. Потом решишь сам.",fontSize=17.sp,fontWeight=FontWeight.Bold,color=Ink,lineHeight=22.sp)
+                                Text("Без спешки — по одному шагу.",fontSize=12.sp,color=Muted)
                             }
                         }
                     }
                     item {
-                        Card(colors=CardDefaults.cardColors(containerColor=White),shape=RoundedCornerShape(24.dp),elevation=CardDefaults.cardElevation(1.dp)) {
-                            Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(13.dp)) {
-                                Row(verticalAlignment=Alignment.CenterVertically) {
-                                    Box(Modifier.size(38.dp).background(Rose,CircleShape),contentAlignment=Alignment.Center){Text(subjectList.first{it.name==selectedSubject}.mark,color=Plum,fontWeight=FontWeight.Bold,fontSize=17.sp)}
-                                    Spacer(Modifier.width(10.dp))
-                                    Column(Modifier.weight(1f)) {
-                                        Text("ТЕМА УРОКА",fontSize=9.sp,color=Muted,fontWeight=FontWeight.Bold,letterSpacing=1.2.sp)
-                                        Text(exercise.title,fontSize=18.sp,fontWeight=FontWeight.Bold,color=Ink,lineHeight=22.sp)
-                                    }
-                                }
-                                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                                    LinearProgressIndicator(progress={0.55f},modifier=Modifier.weight(1f).height(5.dp),color=Plum,trackColor=Rose)
-                                    Spacer(Modifier.width(10.dp))
-                                    Text("1 из 2",fontSize=10.sp,color=Muted)
-                                }
-                                Divider(color=Paper)
-                                Text("РАЗБЕРЁМ ПРАВИЛО",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.1.sp)
-                                Text(exercise.rule,fontSize=14.sp,color=Ink,lineHeight=22.sp)
-                                Surface(color=Color(0xFFF5F3FA),shape=RoundedCornerShape(15.dp)) {
-                                    Column(Modifier.fillMaxWidth().padding(14.dp),verticalArrangement=Arrangement.spacedBy(7.dp)) {
-                                        Text("Пример с объяснением",fontSize=13.sp,fontWeight=FontWeight.Bold,color=Ink)
-                                        Text(exercise.explanation,fontSize=13.sp,color=Ink,lineHeight=21.sp)
-                                    }
-                                }
-                                if(selectedSubject=="Геометрия") TriangleDiagram()
-                                if(selectedSubject=="Алгебра") {
-                                    Box(Modifier.fillMaxWidth().background(Paper,RoundedCornerShape(14.dp)).padding(14.dp),contentAlignment=Alignment.Center) {
-                                        Text("(x² − 25) / (x − 5) = x + 5",fontSize=19.sp,fontWeight=FontWeight.Bold,color=Plum)
-                                    }
-                                }
-                                Text("Подсказка: ${exercise.hint}",fontSize=12.sp,color=Muted,lineHeight=18.sp)
-                            }
+                        Text("01  /  РАЗБОР",fontSize=11.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.5.sp)
+                        Text(exercise.rule,fontSize=16.sp,color=Ink,lineHeight=25.sp)
+                    }
+                    item {
+                        Column(Modifier.fillMaxWidth().background(Color(0xFF252438),RoundedCornerShape(22.dp)).padding(18.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                            Text("ПРИМЕР НА ДОСКЕ",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Color(0xFFC9BDF8),letterSpacing=1.5.sp)
+                            Text(if(selectedSubject=="Алгебра") "x² − 25     (x − 5)(x + 5)\n──────── = ─────────── = x + 5\n x − 5          x − 5" else exercise.explanation,fontSize=15.sp,color=White,lineHeight=25.sp)
+                            if(selectedSubject=="Геометрия") TriangleDiagram()
+                            Text(exercise.explanation,fontSize=12.sp,color=Color(0xFFD8D5E6),lineHeight=20.sp)
                         }
                     }
                     item {
-                        Card(colors=CardDefaults.cardColors(containerColor=Color(0xFFEDEAF7)),shape=RoundedCornerShape(24.dp),elevation=CardDefaults.cardElevation(0.dp)) {
-                            Column(Modifier.fillMaxWidth().padding(18.dp),verticalArrangement=Arrangement.spacedBy(11.dp)) {
-                                Row(verticalAlignment=Alignment.CenterVertically) {
-                                    Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.size(64.dp),contentScale=ContentScale.Fit)
-                                    Spacer(Modifier.width(10.dp))
-                                    Column {
-                                        Text("Теперь твоя очередь",fontSize=16.sp,fontWeight=FontWeight.Bold,color=Ink)
-                                        Text("Реши самостоятельно — я проверю",fontSize=11.sp,color=Muted)
-                                    }
+                        Text("02  /  ТВОЯ ОЧЕРЕДЬ",fontSize=11.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.5.sp)
+                        Text(exercise.question,fontSize=19.sp,fontWeight=FontWeight.Bold,color=Ink,lineHeight=27.sp)
+                        OutlinedTextField(value=answer,onValueChange={answer=it;feedback=""},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Твой ответ")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Text),shape=RoundedCornerShape(17.dp),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Plum,focusedLabelColor=Plum))
+                        Button(onClick={
+                            if(answer.trim().replace(" ","").replace("°","").equals(exercise.answer,ignoreCase=true)) {
+                                if(selectedSubject !in completed){points+=10;onSavePoints(points);completed=completed+selectedSubject;onSaveCompleted(completed)}
+                                feedback="Верно! ${exercise.explanation} +10 баллов."
+                            } else feedback="Пока не совсем. ${exercise.hint}"
+                        },modifier=Modifier.fillMaxWidth().height(56.dp),shape=RoundedCornerShape(17.dp),enabled=answer.isNotBlank(),colors=ButtonDefaults.buttonColors(containerColor=Plum)) { Text("Проверить решение  →",fontWeight=FontWeight.Bold,fontSize=15.sp) }
+                        if(feedback.isNotBlank()) {
+                            Divider(color=Rose,modifier=Modifier.padding(vertical=8.dp))
+                            Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                                Image(painter=painterResource(if(feedback.startsWith("Верно")) R.drawable.seina_happy else if(persona=="Цундере" || persona=="Цундерэ") R.drawable.seina_tsun else R.drawable.seina_thoughtful),contentDescription="Реакция Сейны",modifier=Modifier.size(92.dp),contentScale=ContentScale.Fit)
+                                Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
+                                    Text(if(feedback.startsWith("Верно")) "Хм. Правильно." else "Давай ещё раз.",fontSize=17.sp,fontWeight=FontWeight.Bold,color=Ink)
+                                    Text(if(feedback.startsWith("Верно")) "Я даже немного рада. Но не настолько." else exercise.hint,fontSize=12.sp,color=Muted,lineHeight=18.sp)
                                 }
-                                Text(exercise.question,fontSize=15.sp,fontWeight=FontWeight.SemiBold,color=Ink,lineHeight=22.sp)
-                                OutlinedTextField(value=answer,onValueChange={answer=it;feedback=""},modifier=Modifier.fillMaxWidth(),singleLine=true,label={Text("Введи ответ")},keyboardOptions=KeyboardOptions(keyboardType=KeyboardType.Text),shape=RoundedCornerShape(15.dp),colors=OutlinedTextFieldDefaults.colors(focusedBorderColor=Plum,focusedLabelColor=Plum))
-                                Button(onClick={
-                                    if(answer.trim().replace(" ","").replace("°","").equals(exercise.answer,ignoreCase=true)) {
-                                        if(selectedSubject !in completed){points+=10;onSavePoints(points);completed=completed+selectedSubject;onSaveCompleted(completed)}
-                                        feedback="Верно! ${exercise.explanation} +10 баллов."
-                                    } else feedback="Пока не совсем. ${exercise.hint}"
-                                },modifier=Modifier.fillMaxWidth().height(50.dp),shape=RoundedCornerShape(15.dp),enabled=answer.isNotBlank(),colors=ButtonDefaults.buttonColors(containerColor=Plum)) { Text("Проверить ответ",fontWeight=FontWeight.SemiBold) }
-                                if(feedback.isNotBlank()) {
-                                    Surface(color=White,shape=RoundedCornerShape(14.dp)) {
-                                        Row(Modifier.fillMaxWidth().padding(12.dp),verticalAlignment=Alignment.Top) {
-                                            Text(if(feedback.startsWith("Верно")) "✓" else "↗",fontSize=17.sp,color=if(feedback.startsWith("Верно")) Color(0xFF348568) else Plum,fontWeight=FontWeight.Bold)
-                                            Spacer(Modifier.width(8.dp))
-                                            Text(feedback,fontSize=12.sp,color=Ink,lineHeight=19.sp)
-                                        }
-                                    }
-                                }
-                                if(feedback.isNotBlank()) {
-                                    Divider(color=Rose)
-                                    Text("РЕАКЦИЯ СЕЙНЫ",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.sp)
-                                    Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically,horizontalArrangement=Arrangement.spacedBy(8.dp)) {
-                                        Image(
-                                            painter=painterResource(
-                                                if(feedback.startsWith("Верно")) R.drawable.seina_happy
-                                                else if(persona=="Цундэрэ") R.drawable.seina_tsun
-                                                else R.drawable.seina_thoughtful
-                                            ),
-                                            contentDescription="Выражение лица Сейны",
-                                            modifier=Modifier.size(76.dp),
-                                            contentScale=ContentScale.Fit
-                                        )
-                                        Column(Modifier.weight(1f)) {
-                                            Text(if(feedback.startsWith("Верно")) "Сейна довольна твоим ответом" else "Сейна задумалась вместе с тобой",fontSize=13.sp,fontWeight=FontWeight.SemiBold,color=Ink)
-                                            Text(if(feedback.startsWith("Верно")) "Хм, правильно. Я даже немного рада… но не настолько." else "Не спеши. Давай разберём ошибку по шагам.",fontSize=11.sp,color=Muted)
-                                        }
-                                    }
-                                }
-                                TextButton(onClick={page="Чат"},modifier=Modifier.align(Alignment.CenterHorizontally)) { Text("Не понял? Спроси Сейну") }
                             }
+                            Text(feedback,fontSize=13.sp,color=Ink,lineHeight=20.sp)
                         }
+                        TextButton(onClick={page="Чат"},modifier=Modifier.fillMaxWidth()) { Text("Задать Сейне вопрос",color=Plum) }
                     }
                 }
                 "Чат" -> {
