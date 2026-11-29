@@ -151,8 +151,9 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                 val icons=listOf("⌂","▦","✦")
                 tabs.forEachIndexed { index,tab ->
                     val target=when(tab){"Учёба"->"Практика";"Сейна"->"Профиль";else->"Главная"}
-                    NavigationBarItem(selected=(if(tab=="Учёба") page=="Практика"||page=="Предметы"||page=="Чат" else if(tab=="Сейна") page=="Профиль" else page=="Главная"),onClick={page=target},
-                        icon={Text(icons[index],fontSize=21.sp,color=if(page==tab) Plum else Muted)},
+                    val isSelected=if(tab=="Учёба") page=="Практика"||page=="Предметы"||page=="Чат" else if(tab=="Сейна") page=="Профиль" else page=="Главная"
+                    NavigationBarItem(selected=isSelected,onClick={page=target},
+                        icon={Text(icons[index],fontSize=21.sp,color=if(isSelected) Plum else Muted)},
                         label={Text(tab,fontSize=10.sp)},alwaysShowLabel=true)
                 }
             }
