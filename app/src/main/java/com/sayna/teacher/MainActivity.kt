@@ -26,6 +26,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.res.imageResource
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -183,7 +186,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                     item { Row(horizontalArrangement=Arrangement.spacedBy(10.dp)) {
                         StatCard("✦ $points","баллов",Modifier.weight(1f))
                         StatCard("${completed.size} / 9","предметов",Modifier.weight(1f))
-                        StatCard(if(aiState.ready) "ОНЛАЙН" else "OFFLINE","локальный ИИ",Modifier.weight(1f))
+                        StatCard(if(aiState.ready) "ГОТОВА" else "БЕЗ МОДЕЛИ","локальный ИИ",Modifier.weight(1f))
                     } }
                     item { SectionHeader("Продолжить обучение","Все предметы") { page="Предметы" } }
                     item { SubjectTile(subjectList[0],compact=true,done=subjectList[0].name in completed) { selectedSubject="Алгебра";answer="";feedback="";page="Практика" } }
@@ -271,7 +274,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                                 SeinaPortrait(if(aiState.busy) "Довольная" else "Обычная",Modifier.size(76.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text("Сейна",fontWeight=FontWeight.Bold,fontSize=18.sp,color=White)
-                                    Text(if(aiState.ready) "Локальная модель подключена" else "Учебный чат • без модели",fontSize=12.sp,color=Color(0xFFE7DDE8))
+                                    Text(if(aiState.ready) "Локальная модель подключена" else "Учебный чат • локальный режим",fontSize=12.sp,color=Color(0xFFE7DDE8))
                                     Text(if(aiState.busy) "Думаю…" else if(aiState.ready) "Все сообщения обрабатываются на телефоне" else "Импортируй .litertlm в настройках для ИИ",fontSize=10.sp,color=Color(0xFFD6C5D8))
                                 }
                             }
@@ -336,7 +339,7 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                             }
                         }
                     }
-                    item { Text("Версия приложения: 0.2 • Работа без аккаунта и без сети",fontSize=11.sp,color=Muted) }
+                    item { Text("Версия приложения: 0.3 • Работа без аккаунта и без сети",fontSize=11.sp,color=Muted) }
                 }
             }
         }
@@ -363,19 +366,19 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
     }
 }
 @Composable private fun SeinaPortrait(mood:String,modifier:Modifier=Modifier) {
+    val atlas=ImageBitmap.imageResource(id=R.drawable.seina_atlas)
+    val index=when(mood) {
+        "Обычная","Спокойная","Думает" -> 0
+        "Смущённая","Смущение" -> 1
+        "Довольная","Радостная","Счастливая" -> 2
+        "Игривость","Игриво-довольная" -> 3
+        "Сердитая","Раздражённая" -> 4
+        "Очень злая","Злая" -> 5
+        else -> 0
+    }
     Canvas(modifier) {
-        val w=size.width;val h=size.height
-        drawOval(Color(0xFFE8E1EA),Offset(w*.10f,h*.05f),Size(w*.80f,h*.88f))
-        drawRoundRect(Color(0xFF302A38),Offset(w*.18f,h*.68f),Size(w*.64f,h*.38f),androidx.compose.ui.geometry.CornerRadius(w*.15f))
-        drawOval(Color(0xFFFFE9E9),Offset(w*.25f,h*.22f),Size(w*.50f,h*.48f))
-        val hair=Path().apply { moveTo(w*.22f,h*.38f);quadraticTo(w*.22f,h*.02f,w*.52f,h*.12f);quadraticTo(w*.82f,h*.06f,w*.80f,h*.39f);quadraticTo(w*.65f,h*.30f,w*.51f,h*.45f);quadraticTo(w*.39f,h*.32f,w*.22f,h*.38f);close() }
-        drawPath(hair,Color(0xFFF7F1F7))
-        drawLine(Color(0xFF26222C),Offset(w*.25f,h*.20f),Offset(w*.06f,h*.10f),w*.11f,cap=StrokeCap.Round)
-        drawLine(Color(0xFF26222C),Offset(w*.75f,h*.20f),Offset(w*.94f,h*.10f),w*.11f,cap=StrokeCap.Round)
-        val eye=Color(0xFF58766D)
-        drawOval(eye,Offset(w*.34f,h*.47f),Size(w*.10f,h*.035f));drawOval(eye,Offset(w*.57f,h*.47f),Size(w*.10f,h*.035f))
-        if(mood=="Смущённая") { drawCircle(Color(0xFFEBA6AE),w*.045f,Offset(w*.31f,h*.56f));drawCircle(Color(0xFFEBA6AE),w*.045f,Offset(w*.69f,h*.56f)) }
-        drawLine(Ink,Offset(w*.46f,h*.59f),Offset(w*.54f,h*.59f),w*.018f)
+        val col=index%3; val row=index/3
+        drawImage(atlas,srcOffset=IntOffset(col*80,row*80),srcSize=IntSize(80,80),dstSize=IntSize(size.width.toInt(),size.height.toInt()))
     }
 }
 @Composable private fun TriangleDiagram() {
