@@ -404,8 +404,8 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
         else -> 0
     }
     Canvas(modifier) {
-        val col=index%3; val row=index/3
-        drawImage(atlas,srcOffset=IntOffset(col*120,row*80),srcSize=IntSize(120,80),dstSize=IntSize(size.width.toInt(),size.height.toInt()))
+        val col=index%3; val row=index/2
+        drawImage(atlas,srcOffset=IntOffset(col*80,row*80),srcSize=IntSize(80,80),dstSize=IntSize(size.width.toInt(),size.height.toInt()))
     }
 }
 @Composable private fun TriangleDiagram() {
