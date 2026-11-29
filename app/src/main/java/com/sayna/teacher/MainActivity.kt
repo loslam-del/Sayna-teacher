@@ -18,6 +18,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.*
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.MenuBook
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,12 +47,12 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.io.File
 
-private val Ink = Color(0xFF262231)
-private val Muted = Color(0xFF827D8C)
-private val Plum = Color(0xFF7254A0)
-private val Paper = Color(0xFFF7F6FA)
-private val Rose = Color(0xFFEFEAF7)
-private val Lilac = Color(0xFFE4DDF3)
+private val Ink = Color(0xFF242333)
+private val Muted = Color(0xFF777687)
+private val Plum = Color(0xFF6554C0)
+private val Paper = Color(0xFFF6F6FB)
+private val Rose = Color(0xFFEFEDFA)
+private val Lilac = Color(0xFFE5E1FA)
 private val White = Color.White
 
 private data class Subject(val name:String,val subtitle:String,val mark:String,val color:Color)
@@ -146,52 +150,43 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
     Scaffold(
         containerColor=Paper,
         bottomBar={
-            NavigationBar(containerColor=White, tonalElevation=2.dp) {
+            NavigationBar(containerColor=White, tonalElevation=0.dp) {
                 val tabs=listOf("Главная","Предметы","Профиль")
-                val icons=listOf("⌂","▦","◉")
+                val icons=listOf(Icons.Default.Home,Icons.Default.MenuBook,Icons.Default.Person)
                 tabs.forEachIndexed { index,tab ->
                     val target=when(tab){"Предметы"->"Предметы";"Профиль"->"Профиль";else->"Главная"}
                     val isSelected=if(tab=="Предметы") page=="Практика"||page=="Предметы" else if(tab=="Профиль") page=="Профиль" else page=="Главная"
                     NavigationBarItem(selected=isSelected,onClick={page=target},
-                        icon={Text(icons[index],fontSize=21.sp,color=if(isSelected) Plum else Muted)},
-                        label={Text(tab,fontSize=10.sp)},alwaysShowLabel=true)
+                        icon={Icon(icons[index],contentDescription=tab,tint=if(isSelected) Plum else Muted)},
+                        label={Text(tab,fontSize=11.sp,fontWeight=if(isSelected) FontWeight.SemiBold else FontWeight.Normal)},alwaysShowLabel=true)
                 }
             }
         }
     ) { padding ->
         LazyColumn(
             modifier=Modifier.fillMaxSize().padding(padding),
-            contentPadding=PaddingValues(start=20.dp,end=20.dp,top=22.dp,bottom=30.dp),
-            verticalArrangement=Arrangement.spacedBy(16.dp)
+            contentPadding=PaddingValues(start=22.dp,end=22.dp,top=24.dp,bottom=32.dp),
+            verticalArrangement=Arrangement.spacedBy(20.dp)
         ) {
             item {
-                Row(Modifier.fillMaxWidth(),verticalAlignment=Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(5.dp)) {
-                        Text("SAYNA TEACHER  ·  8 КЛАСС",fontSize=10.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=1.5.sp)
-                        Text(when(page){"Главная"->"С возвращением!";"Предметы"->"Твои предметы";"Практика"->"Урок и практика";"Чат"->"Задай вопрос";else->"Настройки"},fontSize=25.sp,fontWeight=FontWeight.Bold,color=Ink)
-                        Text(when(page){"Главная"->"Чему сегодня научимся?";"Предметы"->"Выбери, что хочешь разобрать";"Практика"->"Изучай правило и решай";"Чат"->"Сейна поможет разобраться";else->"Настрой помощника под себя"},fontSize=13.sp,color=Muted)
-                    }
-                    Surface(shape=RoundedCornerShape(18.dp),color=White,shadowElevation=2.dp) {
-                        Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.size(58.dp),contentScale=ContentScale.Crop)
-                    }
+                Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
+                    Text("SAYNA TEACHER",fontSize=11.sp,fontWeight=FontWeight.Bold,color=Plum,letterSpacing=2.sp)
+                    Text(when(page){"Главная"->"Привет!";"Предметы"->"Предметы";"Практика"->"Урок";"Чат"->"Сейна";else->"Профиль"},fontSize=30.sp,fontWeight=FontWeight.Bold,color=Ink)
+                    Text(when(page){"Главная"->"Продолжим учиться в своём темпе";"Предметы"->"Выбери предмет для занятия";"Практика"->"Сначала разберём тему, потом решим";"Чат"->"Задай вопрос и разберём его вместе";else->"Настрой помощника под себя"},fontSize=14.sp,color=Muted)
                 }
             }
             when(page) {
                 "Главная" -> {
                     item {
-                        Card(shape=RoundedCornerShape(28.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF30283B)),elevation=CardDefaults.cardElevation(4.dp)) {
-                            Row(Modifier.fillMaxWidth().height(204.dp),verticalAlignment=Alignment.CenterVertically) {
-                                Column(Modifier.weight(1f).padding(start=20.dp,top=18.dp,bottom=18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
-                                    Surface(color=Color(0xFF4A3B58),shape=RoundedCornerShape(50)) {
-                                        Text("ТВОЙ AI-РЕПЕТИТОР",Modifier.padding(horizontal=11.dp,vertical=6.dp),fontSize=9.sp,color=Color(0xFFE9DDF7),fontWeight=FontWeight.Bold,letterSpacing=1.sp)
-                                    }
-                                    Text("Учиться проще,\nчем кажется.",fontSize=23.sp,fontWeight=FontWeight.ExtraBold,color=White,lineHeight=27.sp)
-                                    Text("Разберём тему по шагам — без зубрёжки.",fontSize=12.sp,color=Color(0xFFE3DDEB),lineHeight=17.sp)
-                                    Surface(color=Color(0xFF8066A4),shape=RoundedCornerShape(12.dp),modifier=Modifier.clickable{page="Предметы"}) {
-                                        Text("Начать занятие  →",Modifier.padding(horizontal=13.dp,vertical=9.dp),fontSize=11.sp,color=White,fontWeight=FontWeight.Bold)
-                                    }
+                        Card(shape=RoundedCornerShape(26.dp),colors=CardDefaults.cardColors(containerColor=Color(0xFF292538)),elevation=CardDefaults.cardElevation(0.dp)) {
+                            Row(Modifier.fillMaxWidth().height(220.dp),verticalAlignment=Alignment.CenterVertically) {
+                                Column(Modifier.weight(1f).padding(start=20.dp,top=20.dp,bottom=20.dp),verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                                    Text("ТВОЙ ЛИЧНЫЙ РЕПЕТИТОР",fontSize=9.sp,fontWeight=FontWeight.Bold,color=Color(0xFFCFC5F5),letterSpacing=1.2.sp)
+                                    Text("Понимай предметы.\nНе зубри.",fontSize=24.sp,fontWeight=FontWeight.Bold,color=White,lineHeight=29.sp)
+                                    Text("Понятные объяснения и практика по шагам.",fontSize=12.sp,color=Color(0xFFE0DDEB),lineHeight=18.sp)
+                                    Button(onClick={page="Предметы"},colors=ButtonDefaults.buttonColors(containerColor=Color(0xFF8A78D6),contentColor=White),shape=RoundedCornerShape(14.dp),contentPadding=PaddingValues(horizontal=15.dp,vertical=10.dp)) { Text("Начать учиться  →",fontSize=12.sp,fontWeight=FontWeight.SemiBold) }
                                 }
-                                Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.width(136.dp).fillMaxHeight(),contentScale=ContentScale.Crop)
+                                Image(painter=painterResource(R.drawable.seina_cover),contentDescription="Сейна",modifier=Modifier.width(130.dp).fillMaxHeight(),contentScale=ContentScale.Crop)
                             }
                         }
                     }
@@ -229,9 +224,34 @@ private fun SeinaApp(savedPoints:Int,savedPersona:String,savedModel:String?,save
                     }
                 }
                 "Предметы" -> {
-                    item { Text("Учебные направления • ${completed.size} из 9 отмечено",color=Muted,fontSize=13.sp) }
-                    items(subjectList) { subject ->
-                        SubjectTile(subject,done=subject.name in completed) { selectedSubject=subject.name;answer="";feedback="";page="Практика" }
+                    item {
+                        Row(verticalAlignment=Alignment.CenterVertically) {
+                            Text("Все направления",Modifier.weight(1f),fontSize=18.sp,fontWeight=FontWeight.Bold,color=Ink)
+                            Text("${completed.size} / 9",fontSize=12.sp,color=Muted,fontWeight=FontWeight.SemiBold)
+                        }
+                    }
+                    item {
+                        Column(verticalArrangement=Arrangement.spacedBy(12.dp)) {
+                            subjectList.chunked(2).forEach { pair ->
+                                Row(horizontalArrangement=Arrangement.spacedBy(12.dp)) {
+                                    pair.forEach { subject ->
+                                        Card(modifier=Modifier.weight(1f).height(126.dp).clickable{selectedSubject=subject.name;answer="";feedback="";page="Практика"},shape=RoundedCornerShape(22.dp),colors=CardDefaults.cardColors(containerColor=White),elevation=CardDefaults.cardElevation(1.dp)) {
+                                            Column(Modifier.fillMaxSize().padding(14.dp),verticalArrangement=Arrangement.SpaceBetween) {
+                                                Row(Modifier.fillMaxWidth(),horizontalArrangement=Arrangement.SpaceBetween,verticalAlignment=Alignment.CenterVertically) {
+                                                    Box(Modifier.size(38.dp).background(subject.color,CircleShape),contentAlignment=Alignment.Center){Text(subject.mark,fontSize=18.sp,fontWeight=FontWeight.Bold,color=Ink)}
+                                                    if(subject.name in completed) Text("✓",fontSize=14.sp,color=Color(0xFF358568),fontWeight=FontWeight.Bold)
+                                                }
+                                                Column(verticalArrangement=Arrangement.spacedBy(3.dp)) {
+                                                    Text(subject.name,fontSize=14.sp,fontWeight=FontWeight.Bold,color=Ink)
+                                                    Text(subject.subtitle,maxLines=2,fontSize=10.sp,color=Muted,lineHeight=13.sp)
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if(pair.size==1) Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        }
                     }
                 }
                 "Практика" -> {
